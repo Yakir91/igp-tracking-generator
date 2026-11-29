@@ -567,10 +567,9 @@ function planShape(pl){
     const n=l.arc?24:1;for(let k=1;k<=n;k++)pts.push(onLeg(p,l,l.L*k/n));
     pl.objs.forEach((c,j)=>{if(c>st&&c<=st+l.L||(c===0&&i===0))arts[j]=onLeg(p,l,c-st)});
     const end=onLeg(p,l,l.L);
-    // the step count label goes where it is farthest from any article on this leg
-    const onThis=pl.objs.filter(c=>c>st&&c<=st+l.L).map(c=>(c-st)/l.L);
-    const f=[.5,.3,.7,.2,.8].map(f=>({f,gap:Math.min(1,...onThis.map(a=>Math.abs(a-f)))})).sort((a,b)=>(b.gap>=.15)-(a.gap>=.15)||0)[0].f;
-    legs.push({mid:onLeg(p,l,l.L*f),L:l.L});
+    // step labels as in the generator: each leg is cut at its articles, and every piece gets its own count
+    const cuts=[0,...pl.objs.filter(c=>c>st&&c<st+l.L).map(c=>c-st).sort((x,y)=>x-y),l.L];
+    for(let k=0;k<cuts.length-1;k++){const len=cuts[k+1]-cuts[k];if(len>0)legs.push({mid:onLeg(p,l,(cuts[k]+cuts[k+1])/2),L:len})}
     if(i<pl.legs.length-1){const t=n8(pl.legs[i+1].h-outH(l));corners.push({at:pts.length-1,dir:t>0?'right':'left',sharp:Math.abs(t)===3})}
     p=end;st+=l.L;
   });
