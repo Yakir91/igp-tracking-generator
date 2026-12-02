@@ -97,6 +97,7 @@ h2{font-weight:700;font-size:20px;margin:14px 0 0}
 .stat+.stat{border-inline-start:1px solid var(--line)}
 .stat .k{font-size:13px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .stat .v{font-size:22px;font-weight:700;font-variant-numeric:tabular-nums;white-space:nowrap;line-height:1.15}
+.stat .v .u{font-size:13px;font-weight:600;color:var(--muted);margin-inline-start:3px}
 .stat .v small{display:block;font-size:13px;font-weight:500;color:var(--muted);line-height:1.2}
 .stat .v.ok{color:var(--ok)} .stat .v.bad{color:var(--bad)}
 .mapwrap{position:relative;min-height:0}
@@ -362,7 +363,7 @@ he:{
   addNote:k=>`הוסף הערה לחפץ ${k}`,noteTitle:k=>`הערה לחפץ ${k}`,noteLabel:'מה כדאי למגשש לדעת כאן? (יוצג לו כשהכלב קרוב)',noteSaved:k=>`ההערה לחפץ ${k} נשמרה`,
   quickNotes:['בעשב גבוה','ליד שיח','על שביל','ליד עמוד','בשקע','במעבר בין שטחים'],
   legSteps:s=>`${s} צ'`,ofSteps:s=>`מתוך ${s}`,
-  ptNoteBtn:'הערה',ptNoteTitle:'הערה במקום הזה',ptNoteSaved:'ההערה נשמרה במסלול',ptNoteDel:'ההערה נמחקה',nearNote:m=>`הערה בעוד כ-${m} מ'`,sayNote:m=>`הערה בעוד ${m} מטר`,alNotes:'הערות',
+  stepsU:'צעדים',ptNoteBtn:'הערה',ptNoteTitle:'הערה במקום הזה',ptNoteSaved:'ההערה נשמרה במסלול',ptNoteDel:'ההערה נמחקה',nearNote:m=>`הערה בעוד כ-${m} מ'`,sayNote:m=>`הערה בעוד ${m} מטר`,alNotes:'הערות',
   markFood:'תחנת מזון',foodMarked:k=>`תחנת מזון ${k} סומנה`,foodDelAsk:'למחוק את תחנת המזון?',foodDelYes:'מחק',foodStation:'תחנת מזון',
   nearFood:m=>`תחנת מזון לפניך, כ-${m} מ'`,sayFood:m=>`תחנת מזון בעוד ${m} מטר`,
   setAlertOn:'התראה על:',alTurns:'פניות',alArts:'חפצים',alFood:'תחנות מזון',
@@ -434,7 +435,7 @@ en:{
   addNote:k=>`Add a note to article ${k}`,noteTitle:k=>`Note for article ${k}`,noteLabel:'What should the handler know here? (shown when the dog gets close)',noteSaved:k=>`Note for article ${k} saved`,
   quickNotes:['In tall grass','By a bush','On a path','By a pole','In a dip','At a cover change'],
   legSteps:s=>`${s} st`,ofSteps:s=>`of ${s}`,
-  ptNoteBtn:'Note',ptNoteTitle:'Note at this spot',ptNoteSaved:'Note saved on the track',ptNoteDel:'Note deleted',nearNote:m=>`Note in about ${m} m`,sayNote:m=>`Note in ${m} meters`,alNotes:'Notes',
+  stepsU:'steps',ptNoteBtn:'Note',ptNoteTitle:'Note at this spot',ptNoteSaved:'Note saved on the track',ptNoteDel:'Note deleted',nearNote:m=>`Note in about ${m} m`,sayNote:m=>`Note in ${m} meters`,alNotes:'Notes',
   markFood:'Food station',foodMarked:k=>`Food station ${k} marked`,foodDelAsk:'Delete this food station?',foodDelYes:'Delete',foodStation:'Food station',
   nearFood:m=>`Food station ahead, about ${m} m`,sayFood:m=>`Food station in ${m} meters`,
   setAlertOn:'Alert for:',alTurns:'Turns',alArts:'Articles',alFood:'Food stations',
@@ -506,7 +507,7 @@ de:{
   addNote:k=>`Notiz zu Gegenstand ${k} hinzufügen`,noteTitle:k=>`Notiz zu Gegenstand ${k}`,noteLabel:'Was sollte der Hundeführer hier wissen? (wird angezeigt, wenn der Hund nahe ist)',noteSaved:k=>`Notiz zu Gegenstand ${k} gespeichert`,
   quickNotes:['Im hohen Gras','Am Busch','Auf einem Weg','Am Pfosten','In einer Senke','Am Bewuchswechsel'],
   legSteps:s=>`${s} Schr.`,ofSteps:s=>`von ${s}`,
-  ptNoteBtn:'Notiz',ptNoteTitle:'Notiz an dieser Stelle',ptNoteSaved:'Notiz auf der Fährte gespeichert',ptNoteDel:'Notiz gelöscht',nearNote:m=>`Notiz in ca. ${m} m`,sayNote:m=>`Notiz in ${m} Metern`,alNotes:'Notizen',
+  stepsU:'Schr.',ptNoteBtn:'Notiz',ptNoteTitle:'Notiz an dieser Stelle',ptNoteSaved:'Notiz auf der Fährte gespeichert',ptNoteDel:'Notiz gelöscht',nearNote:m=>`Notiz in ca. ${m} m`,sayNote:m=>`Notiz in ${m} Metern`,alNotes:'Notizen',
   markFood:'Futterstelle',foodMarked:k=>`Futterstelle ${k} markiert`,foodDelAsk:'Diese Futterstelle löschen?',foodDelYes:'Löschen',foodStation:'Futterstelle',
   nearFood:m=>`Futterstelle voraus, ca. ${m} m`,sayFood:m=>`Futterstelle in ${m} Metern`,
   setAlertOn:'Hinweis bei:',alTurns:'Winkeln',alArts:'Gegenständen',alFood:'Futterstellen',
@@ -908,6 +909,8 @@ function banner(text,kind,note,ic){const b=$('banner');b.hidden=!text;b.classNam
   b.innerHTML=`<span class="bi">${icon(ic)}</span><span class="bt">${esc(text).replace(/(±?\d+(?:[.:]\d+)?)/g,'<span class="n">$1</span>')}</span>`;
   const t=b.querySelector('.bt');
   if(note){const n=document.createElement('span');n.className='note';n.textContent=note;t.append(n)}}
+// a step count with its unit next to it, so it is clear the main measure is steps
+const stepV=n=>`${n}<span class="u">${T('stepsU')}</span>`;
 function setStats(items){$('stats').innerHTML=items.map(([k,v,c,sub])=>`<div class="stat"><div class="k">${k}</div><div class="v ${c||''}">${v}${sub!=null?`<small>${sub}</small>`:''}</div></div>`).join('')}
 function openScreen(title){
   $('noteChip').hidden=true;$('foodBtn').hidden=true;$('missBtn').hidden=true;$('ptNoteBtn').hidden=true;$('screen').querySelector('.bottom').classList.remove('three');
@@ -997,8 +1000,8 @@ function renderLay(){
   if(mode!=='lay')return;
   drawPlan();
   const m=lay?pathLen(lay.pts):0,na=lay?lay.arts.length:0,leg=na?m-lay.arts[na-1].cum:m;
-  setStats([[T('sTime'),lay?fmtT(Date.now()-lay.start):'0:00'],[T('sTrack'),steps(m),'',plan?T('ofSteps',plan.total):T('m',Math.round(m))],
-    [na?T('sSinceArt',na):T('sSinceFlag'),steps(leg),'',T('m',Math.round(leg))],
+  setStats([[T('sTime'),lay?fmtT(Date.now()-lay.start):'0:00'],[T('sTrack'),stepV(steps(m)),'',plan?T('ofSteps',plan.total):T('m',Math.round(m))],
+    [na?T('sSinceArt',na):T('sSinceFlag'),stepV(steps(leg)),'',T('m',Math.round(leg))],
     [T('sGps'),lastAcc!=null?'±'+lastAcc:'–',lastAcc!=null&&lastAcc>GOOD_ACC?'bad':'']]);
   const mb=$('mainBtn'),sb=$('sideBtn');
   mb.innerHTML=icon(lay?'stop':'flag')+'<span></span>';
@@ -1129,7 +1132,7 @@ function startFollow(id,resume,preview){
 }
 // preview: the whole saved track north-up, with its numbers; your position shows if GPS is on
 function renderPreview(){
-  setStats([[T('sAge'),fmtT(Date.now()-tr.start)],[T('sDist'),steps(geo.len),'',T('m',Math.round(geo.len))],[T('sTurns'),geo.turns.length],[T('sArts'),tr.arts.length]]);
+  setStats([[T('sAge'),fmtT(Date.now()-tr.start)],[T('sDist'),stepV(steps(geo.len)),'',T('m',Math.round(geo.len))],[T('sTurns'),geo.turns.length],[T('sArts'),tr.arts.length]]);
   setBtn($('mainBtn'),'paw',T('follow'),'btn');$('mainBtn').disabled=false;
   setBtn($('sideBtn'),'share',T('share'),'btn tile shr');$('sideBtn').hidden=false;$('sideBtn').disabled=false;
   $('hintLine').textContent=T('previewHint');
