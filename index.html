@@ -167,10 +167,10 @@ summary{cursor:pointer;font-weight:600}
     <h1 data-i18n="title">מחולל מסלולי גישוש</h1>
     <div class="langmenu">
       <button class="langbtn" id="langBtn" aria-haspopup="listbox" aria-expanded="false" aria-label="שפה" data-i18n-aria="aLang">
-        <svg class="flag" id="langFlag" aria-hidden="true"><use href="#flag-he"/></svg><span id="langCode">עב</span><span class="caret" aria-hidden="true">▾</span>
+        <svg class="flag" id="langFlag" aria-hidden="true"><use href="#flag-he"/></svg><span id="langCode">HE</span><span class="caret" aria-hidden="true">▾</span>
       </button>
       <ul class="langlist" id="langList" role="listbox" hidden>
-        <li><button class="langopt" role="option" data-lang="he"><svg class="flag" aria-hidden="true"><use href="#flag-he"/></svg>עברית</button></li>
+        <li><button class="langopt" role="option" data-lang="he"><svg class="flag" aria-hidden="true"><use href="#flag-he"/></svg>Hebrew</button></li>
         <li><button class="langopt" role="option" data-lang="en"><svg class="flag" aria-hidden="true"><use href="#flag-en"/></svg>English</button></li>
         <li><button class="langopt" role="option" data-lang="de"><svg class="flag" aria-hidden="true"><use href="#flag-de"/></svg>Deutsch</button></li>
       </ul>
@@ -626,7 +626,7 @@ de:{
   pTwice:i=>`kreuzt Schenkel ${i} zweimal`,
   pAngle:(i,a,m)=>`kreuzt Schenkel ${i} im Winkel von ${a}° (mindestens ${m}°)`
 }};
-const LANGS={he:{dir:'rtl',code:'עב'},en:{dir:'ltr',code:'EN'},de:{dir:'ltr',code:'DE'}};
+const LANGS={he:{dir:'rtl',code:'HE'},en:{dir:'ltr',code:'EN'},de:{dir:'ltr',code:'DE'}};
 let lang=(()=>{try{const l=localStorage.getItem('trk-lang');return LANGS[l]?l:'he'}catch(e){return'he'}})();
 function T(k,...a){const d=I18N[lang]||I18N.he;const v=k in d?d[k]:I18N.he[k];return typeof v==='function'?v(...a):v}
 let level='IGP1', current=null, objCount=3;
