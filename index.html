@@ -3,20 +3,28 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<style>body{margin:0;font:14px system-ui,sans-serif}img{max-width:100%}[hidden]{display:none!important}</style>
+<style>body{margin:0;font:14px system-ui,sans-serif}img{max-width:100%}[hidden]{display:none!important}/* shared look with the field page: taller controls, 12px corners, the same green */
+body{font-size:17px}
+.btn{min-height:48px;border-radius:12px;font-weight:600}
+.btn.ghost{border-width:1.5px}
+.seg{border-radius:12px;border-width:1.5px}
+.seg button{min-height:46px}
+.seg button[aria-pressed="true"]{font-weight:700}
+.lbl,.acutelbl{font-family:var(--f-body);font-weight:600}
+</style>
 <title>מחולל מסלולי גישוש</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Assistant:wght@400;600;700&family=Secular+One&family=JetBrains+Mono:wght@500&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Hebrew:wght@400;500;600;700&family=IBM+Plex+Mono:wght@500&display=swap">
 <style>
 /* Layout: field-plan sheet — controls bar, then map (wide) beside a walking log (narrow); stacks on phones */
 :root{
-  --bg:#F1F3EC; --paper:#FBFCF8; --ink:#1E2A20; --muted:#5E6B5F; --line:#D5DBCD;
-  --grid:#E2E7DA; --grid-strong:#CBD3C1;
-  --track:#2F5D3A; --flag:#D24A12; --obj:#B97A12; --obj-ink:#FFFFFF;
-  --accent:#2F5D3A; --accent-ink:#FFFFFF; --cross:#6A4BB0;
-  --f-display:"Secular One","Assistant",system-ui,sans-serif;
-  --f-body:"Assistant",system-ui,"Segoe UI",Arial,sans-serif;
-  --f-mono:"JetBrains Mono",ui-monospace,Menlo,Consolas,monospace;
+  --bg:#ECEFEA; --paper:#FFFFFF; --ink:#17201A; --muted:#58645B; --line:#D2D8D1;
+  --grid:#E1E6E0; --grid-strong:#C9D1C8;
+  --track:#1D4A33; --flag:#C4471D; --obj:#D89B22; --obj-ink:#FFFFFF;
+  --accent:#1D4A33; --accent-ink:#FFFFFF; --cross:#6A4BB0;
+  --f-display:"IBM Plex Sans Hebrew",system-ui,sans-serif;
+  --f-body:"IBM Plex Sans Hebrew",system-ui,"Segoe UI",Arial,sans-serif;
+  --f-mono:"IBM Plex Mono",ui-monospace,Menlo,Consolas,monospace;
 }
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
   --bg:#141A15; --paper:#1B231C; --ink:#E6ECE2; --muted:#9AA898; --line:#2F3A30;
@@ -33,7 +41,7 @@
 body{background:var(--bg);color:var(--ink);font-family:var(--f-body);font-size:16px;line-height:1.5;
   padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:20px 40px}
 .wrap{max-width:1100px;margin:0 auto;display:flex;flex-direction:column;gap:14px}
-header h1{font-family:var(--f-display);font-weight:400;font-size:clamp(26px,5vw,36px);margin:0;line-height:1.15;text-wrap:balance}
+header h1{font-family:var(--f-display);font-weight:700;letter-spacing:-.01em;font-size:clamp(26px,5vw,36px);margin:0;line-height:1.15;text-wrap:balance}
 header p{margin:4px 0 0;color:var(--muted)}
 
 .bar{display:flex;flex-wrap:wrap;gap:12px;align-items:center}
@@ -60,7 +68,7 @@ button:focus-visible,input:focus-visible,summary:focus-visible{outline:3px solid
 .summary{color:var(--muted);font-size:15px}
 
 .log{padding:16px}
-.log h2{font-family:var(--f-display);font-weight:400;font-size:20px;margin:0 0 10px}
+.log h2{font-family:var(--f-display);font-weight:700;font-size:20px;margin:0 0 10px}
 table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}
 th{font-size:12px;letter-spacing:.06em;color:var(--muted);text-align:start;font-weight:600;padding:4px 6px;border-bottom:1px solid var(--line)}
 td{padding:8px 6px;border-bottom:1px solid var(--line);vertical-align:middle}
