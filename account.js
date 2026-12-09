@@ -15,7 +15,9 @@
    The page gets: window.account (state and actions), the "trk-synced" event when synced data changed on the phone,
    and calls window.account.changed() after saving something, so it is sent soon. */
 (function(){
-  var CFG={url:'',key:''}; // Project URL and publishable key; empty: accounts are off and nothing below runs
+  // Supabase project URL and publishable key. Both are public by design: what each user may read and write
+  // is enforced in the database (row level security, supabase/schema.sql). Empty: accounts are off.
+  var CFG={url:'https://qbrduxawyqsmfhototsa.supabase.co',key:'sb_publishable_s8rbXOwP5QV9NU9ss1PrKQ_ag-rU7GS'};
   var LIB='vendor/supabase-2.120.0.js';
   var inTrials=/\/trials\//.test(location.pathname),base=inTrials?'../':'';
   var A=window.account={enabled:!!(CFG.url&&CFG.key),user:null,state:'out',lastSync:null,error:null};
