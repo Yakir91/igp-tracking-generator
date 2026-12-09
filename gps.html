@@ -304,6 +304,7 @@ body:has(#screen:not([hidden])) .toast{bottom:auto;top:calc(215px + env(safe-are
         <label class="chk" for="sAlN"><input type="checkbox" id="sAlN"><span data-i18n="alNotes"></span></label>
         <label class="chk" for="sAlF"><input type="checkbox" id="sAlF"><span data-i18n="alFood"></span></label>
       </div>
+      <label class="chk" for="sStats"><input type="checkbox" id="sStats"><span data-i18n="setStats"></span></label>
       <label class="chk" for="sAuto"><input type="checkbox" id="sAuto"><span data-i18n="setAuto"></span></label>
       <label for="sLead"><span data-i18n="setLead"></span><select id="sLead"></select></label>
       <p class="small" data-i18n="leadNote"></p>
@@ -328,7 +329,9 @@ body:has(#screen:not([hidden])) .toast{bottom:auto;top:calc(215px + env(safe-are
 <div class="toast" id="toast" hidden></div>
 
 <script src="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.js"></script>
+<script src="analytics.js"></script>
 <script>
+const ev=(n,p)=>{try{window.track&&window.track(n,p)}catch(e){}};
 (function(){
 /* ---------- languages (shares the choice with the generator page) ---------- */
 const I18N={
@@ -363,7 +366,7 @@ he:{
   addNote:k=>`הוסף הערה לחפץ ${k}`,noteTitle:k=>`הערה לחפץ ${k}`,noteLabel:'מה כדאי למגשש לדעת כאן? (יוצג לו כשהכלב קרוב)',noteSaved:k=>`ההערה לחפץ ${k} נשמרה`,
   quickNotes:['בעשב גבוה','ליד שיח','על שביל','ליד עמוד','בשקע','במעבר בין שטחים'],
   legSteps:s=>`${s} צ'`,ofSteps:s=>`מתוך ${s}`,
-  stepsU:'צעדים',ptNoteBtn:'הערה',ptNoteTitle:'הערה במקום הזה',ptNoteSaved:'ההערה נשמרה במסלול',ptNoteDel:'ההערה נמחקה',nearNote:m=>`הערה בעוד כ-${m} מ'`,sayNote:m=>`הערה בעוד ${m} מטר`,alNotes:'הערות',
+  stepsU:'צעדים',setStats:'שלח נתוני שימוש אנונימיים (בלי מיקום ובלי שמות) כדי לעזור לשפר את האפליקציה',ptNoteBtn:'הערה',ptNoteTitle:'הערה במקום הזה',ptNoteSaved:'ההערה נשמרה במסלול',ptNoteDel:'ההערה נמחקה',nearNote:m=>`הערה בעוד כ-${m} מ'`,sayNote:m=>`הערה בעוד ${m} מטר`,alNotes:'הערות',
   markFood:'תחנת מזון',foodMarked:k=>`תחנת מזון ${k} סומנה`,foodDelAsk:'למחוק את תחנת המזון?',foodDelYes:'מחק',foodStation:'תחנת מזון',
   nearFood:m=>`תחנת מזון לפניך, כ-${m} מ'`,sayFood:m=>`תחנת מזון בעוד ${m} מטר`,
   setAlertOn:'התראה על:',alTurns:'פניות',alArts:'חפצים',alFood:'תחנות מזון',
@@ -435,7 +438,7 @@ en:{
   addNote:k=>`Add a note to article ${k}`,noteTitle:k=>`Note for article ${k}`,noteLabel:'What should the handler know here? (shown when the dog gets close)',noteSaved:k=>`Note for article ${k} saved`,
   quickNotes:['In tall grass','By a bush','On a path','By a pole','In a dip','At a cover change'],
   legSteps:s=>`${s} st`,ofSteps:s=>`of ${s}`,
-  stepsU:'steps',ptNoteBtn:'Note',ptNoteTitle:'Note at this spot',ptNoteSaved:'Note saved on the track',ptNoteDel:'Note deleted',nearNote:m=>`Note in about ${m} m`,sayNote:m=>`Note in ${m} meters`,alNotes:'Notes',
+  stepsU:'steps',setStats:'Send anonymous usage data (no location, no names) to help improve the app',ptNoteBtn:'Note',ptNoteTitle:'Note at this spot',ptNoteSaved:'Note saved on the track',ptNoteDel:'Note deleted',nearNote:m=>`Note in about ${m} m`,sayNote:m=>`Note in ${m} meters`,alNotes:'Notes',
   markFood:'Food station',foodMarked:k=>`Food station ${k} marked`,foodDelAsk:'Delete this food station?',foodDelYes:'Delete',foodStation:'Food station',
   nearFood:m=>`Food station ahead, about ${m} m`,sayFood:m=>`Food station in ${m} meters`,
   setAlertOn:'Alert for:',alTurns:'Turns',alArts:'Articles',alFood:'Food stations',
@@ -507,7 +510,7 @@ de:{
   addNote:k=>`Notiz zu Gegenstand ${k} hinzufügen`,noteTitle:k=>`Notiz zu Gegenstand ${k}`,noteLabel:'Was sollte der Hundeführer hier wissen? (wird angezeigt, wenn der Hund nahe ist)',noteSaved:k=>`Notiz zu Gegenstand ${k} gespeichert`,
   quickNotes:['Im hohen Gras','Am Busch','Auf einem Weg','Am Pfosten','In einer Senke','Am Bewuchswechsel'],
   legSteps:s=>`${s} Schr.`,ofSteps:s=>`von ${s}`,
-  stepsU:'Schr.',ptNoteBtn:'Notiz',ptNoteTitle:'Notiz an dieser Stelle',ptNoteSaved:'Notiz auf der Fährte gespeichert',ptNoteDel:'Notiz gelöscht',nearNote:m=>`Notiz in ca. ${m} m`,sayNote:m=>`Notiz in ${m} Metern`,alNotes:'Notizen',
+  stepsU:'Schr.',setStats:'Anonyme Nutzungsdaten senden (ohne Standort und Namen), um die App zu verbessern',ptNoteBtn:'Notiz',ptNoteTitle:'Notiz an dieser Stelle',ptNoteSaved:'Notiz auf der Fährte gespeichert',ptNoteDel:'Notiz gelöscht',nearNote:m=>`Notiz in ca. ${m} m`,sayNote:m=>`Notiz in ${m} Metern`,alNotes:'Notizen',
   markFood:'Futterstelle',foodMarked:k=>`Futterstelle ${k} markiert`,foodDelAsk:'Diese Futterstelle löschen?',foodDelYes:'Löschen',foodStation:'Futterstelle',
   nearFood:m=>`Futterstelle voraus, ca. ${m} m`,sayFood:m=>`Futterstelle in ${m} Metern`,
   setAlertOn:'Hinweis bei:',alTurns:'Winkeln',alArts:'Gegenständen',alFood:'Futterstellen',
@@ -690,7 +693,7 @@ function renderHome(){
     setBtn(li.querySelector('.go'),done?'check':'paw',done?T('viewResult'):T('follow'));setBtn(li.querySelector('.rm'),'trash',T('del'));
     setBtn(li.querySelector('.sh'),'share',T('share'));li.querySelector('.sh').onclick=()=>shareTrack(tr);
     li.querySelector('.go').onclick=()=>{startCompass();startFollow(tr.id)};
-    li.querySelector('.rm').onclick=async()=>{if(await ask(T('delAsk',tr.name),T('del'))){saveTracks(tracks().filter(x=>x.id!==tr.id));renderHome()}};
+    li.querySelector('.rm').onclick=async()=>{if(await ask(T('delAsk',tr.name),T('del'))){ev('track_deleted',{runs:(tr.runs||[]).length});saveTracks(tracks().filter(x=>x.id!==tr.id));renderHome()}};
     ul.appendChild(li);
   });
   const lay=draftLay(),run=draftRun();
@@ -707,7 +710,7 @@ const draftRun=()=>{try{return JSON.parse(load('gps-run')||'null')}catch(e){retu
 $('draftResume').onclick=()=>{startCompass();const l=draftLay(),r=draftRun();if(l)startLay(l);else if(r)startFollow(r.id,r)};
 $('draftDiscard').onclick=()=>{drop('gps-lay');drop('gps-run');renderHome()};
 $('newTrack').onclick=()=>{startCompass();startLay(null)};
-$('lang').onchange=()=>{lang=DIRS[$('lang').value]?$('lang').value:'he';store('trk-lang',lang);applyLang();if(mode)refreshScreen();else renderHome()};
+$('lang').onchange=()=>{lang=DIRS[$('lang').value]?$('lang').value:'he';store('trk-lang',lang);ev('language_changed',{to:lang});applyLang();if(mode)refreshScreen();else renderHome()};
 
 /* ---------- map (MapLibre: drawn on the graphics chip, so moving and turning stay smooth) ---------- */
 // Points in this file are [lat, lng]; MapLibre wants [lng, lat].
@@ -768,7 +771,7 @@ async function checkSatZoom(){
   map.addSource('sat',{type:'raster',tiles:[SAT_URL+'/tile/{z}/{y}/{x}'],tileSize:256,maxzoom:satMax,attribution:'Imagery © Esri'});
   map.addLayer({id:'sat',type:'raster',source:'sat',layout:{visibility:vis}},below);
 }
-$('layerBtn').onclick=()=>{sat=!sat;whenReady(()=>{map.setLayoutProperty('sat','visibility',sat?'visible':'none');map.setLayoutProperty('osm','visibility',sat?'none':'visible')});setBtn($('layerBtn'),'layers',sat?T('layerMap'):T('layerSat'))};
+$('layerBtn').onclick=()=>{sat=!sat;ev('map_layer',{satellite:sat});whenReady(()=>{map.setLayoutProperty('sat','visibility',sat?'visible':'none');map.setLayoutProperty('osm','visibility',sat?'none':'visible')});setBtn($('layerBtn'),'layers',sat?T('layerMap'):T('layerSat'))};
 /* icons: simple line drawings, one per action, always next to a word */
 const IC={
   flag:'<path d="M5 22V3" stroke-width="2.4"/><path d="M6 4h12l-3 4 3 4H6z" fill="currentColor" stroke="none"/>',
@@ -892,7 +895,7 @@ document.addEventListener('visibilitychange',()=>{
   if(document.visibilityState==='hidden'){hiddenAt=Date.now();return}
   if(!mode||watchId==null)return;
   restartGps();
-  if(recording()&&hiddenAt&&Date.now()-hiddenAt>8000){gapNote=true;toast(T('backGap',fmtT(Date.now()-hiddenAt)))}
+  if(recording()&&hiddenAt&&Date.now()-hiddenAt>8000){gapNote=true;ev('gps_gap',{seconds:Math.round((Date.now()-hiddenAt)/1000)});toast(T('backGap',fmtT(Date.now()-hiddenAt)))}
   hiddenAt=0;
 });
 // watchdog: no reading for 20 seconds while the page is open means the watch died quietly
@@ -1016,7 +1019,7 @@ function renderLay(){
 function layMain(){
   if(!lay){ // start: the flag goes where you stand
     if(!lastPos)return;
-    lay={start:Date.now(),pts:[[lastPos[0],lastPos[1],Date.now()]],arts:[]};
+    lay={start:Date.now(),pts:[[lastPos[0],lastPos[1],Date.now()]],arts:[]};ev('lay_started',{from_plan:!!plan});
     // a plan is pinned here, pointing where the phone points (or, with no compass, where you walk first)
     if(plan){plan.anchor=lastPos.slice();plan.heading=heading!=null?heading:null;lay.plan=plan;planKey='';planProg=0;if(plan.heading==null)toast(T('planNoHeading'))}
     store('gps-lay',JSON.stringify(lay));drawLay();buzz(80);renderLay();return;
@@ -1027,7 +1030,7 @@ function layMain(){
   lay.end=Date.now();store('gps-lay',JSON.stringify(lay));
   const m=Math.round(pathLen(lay.pts)),d=new Date(lay.start);
   const when=d.toLocaleDateString(lang==='he'?'he-IL':lang,{day:'numeric',month:'numeric'})+' '+d.toLocaleTimeString(lang==='he'?'he-IL':lang,{hour:'2-digit',minute:'2-digit'});
-  $('nameIn').value=plan?`${plan.name} · ${when}`:T('defName',when);
+  $('nameIn').value=plan?`${plan.name} · ${when}`:T('defName',when);$('nameIn').dataset.def=$('nameIn').value;
   $('saveMeta').textContent=T('saveMeta',m,steps(m),lay.arts.length,fmtT(lay.end-lay.start));
   $('saveDlg').showModal();setTimeout(()=>$('nameIn').select(),50);
 }
@@ -1058,10 +1061,11 @@ $('noteForm').onsubmit=e=>{
   if(typeof noteK==='object'){
     lay.notes=lay.notes||[];
     if(noteK.pt<0){if(!v)return;const last=lay.pts[lay.pts.length-1];if(hav(last,noteK.ll)>=1)lay.pts.push([noteK.ll[0],noteK.ll[1],Date.now()]);
-      lay.notes.push({ll:noteK.ll,cum:pathLen(lay.pts),t:Date.now(),text:v});toast(T('ptNoteSaved'))}
+      lay.notes.push({ll:noteK.ll,cum:pathLen(lay.pts),t:Date.now(),text:v});ev('note_added',{on:'track',quick_pick:T('quickNotes').some(q=>v.includes(q))});toast(T('ptNoteSaved'))}
     else if(v)lay.notes[noteK.pt].text=v;else{lay.notes.splice(noteK.pt,1);toast(T('ptNoteDel'))}
   }else{
     if(!lay.arts[noteK])return;
+    if(v&&!lay.arts[noteK].note)ev('note_added',{on:'article',quick_pick:T('quickNotes').some(q=>v.includes(q))});
     if(v)lay.arts[noteK].note=v;else delete lay.arts[noteK].note;if(v)toast(T('noteSaved',noteK+1));
   }
   store('gps-lay',JSON.stringify(lay));drawLay();
@@ -1070,14 +1074,14 @@ $('noteForm').onsubmit=e=>{
 function layFood(){
   if(!lay||!lastPos)return;
   const last=lay.pts[lay.pts.length-1];if(hav(last,lastPos)>=1)lay.pts.push([lastPos[0],lastPos[1],Date.now()]);
-  lay.food=lay.food||[];lay.food.push({ll:[lastPos[0],lastPos[1]],cum:pathLen(lay.pts),t:Date.now()});
+  ev('food_marked');lay.food=lay.food||[];lay.food.push({ll:[lastPos[0],lastPos[1]],cum:pathLen(lay.pts),t:Date.now()});
   store('gps-lay',JSON.stringify(lay));drawLay();buzz([40,40,40]);toast(T('foodMarked',lay.food.length));renderLay();
 }
 async function dropFood(i){if(!lay||!lay.food[i])return;if(await ask(T('foodDelAsk'),T('foodDelYes'))){lay.food.splice(i,1);store('gps-lay',JSON.stringify(lay));drawLay();renderLay()}}
 $('foodBtn').onclick=layFood;
 $('ptNoteBtn').onclick=()=>editNote({pt:-1});
 function layMark(){
-  if(!lay||!lastPos)return;
+  if(!lay||!lastPos)return;ev('article_marked',{n:lay.arts.length+1,from_plan:!!plan});
   const last=lay.pts[lay.pts.length-1],prevCum=lay.arts.length?lay.arts[lay.arts.length-1].cum:0;
   if(hav(last,lastPos)>=1)lay.pts.push([lastPos[0],lastPos[1],Date.now()]);
   lay.arts.push({ll:[lastPos[0],lastPos[1]],cum:pathLen(lay.pts),t:Date.now()});
@@ -1088,10 +1092,11 @@ $('saveForm').onsubmit=e=>{
   const name=$('nameIn').value.trim()||$('nameIn').placeholder||T('defName','');
   // what is saved is the track actually walked; the plan is kept only as a note of where it came from
   const tr={id:'t'+Date.now().toString(36),name,start:lay.start,end:lay.end,pts:lay.pts,arts:lay.arts.map(a=>Object.assign({ll:a.ll,cum:a.cum,t:a.t},a.note?{note:a.note}:{})),runs:[],food:(lay.food||[]).map(f=>({ll:f.ll,cum:f.cum,t:f.t})),notes:(lay.notes||[]).map(n=>({ll:n.ll,cum:n.cum,t:n.t,text:n.text})),plan:plan?{code:plan.code,name:plan.name}:undefined};
+  ev('track_saved',{steps:steps(pathLen(tr.pts)),articles:tr.arts.length,articles_with_notes:tr.arts.filter(a=>a.note).length,food:tr.food.length,notes:tr.notes.length,minutes:Math.round((tr.end-tr.start)/60000),from_plan:!!tr.plan,renamed:name!==$('nameIn').dataset.def});
   const all=tracks();all.push(tr);saveTracks(all);drop('gps-lay');lay=null;plan=null;$('saveDlg').close();$('noteChip').hidden=true;
   stopGps();keepAwake(false);clearMap();toast(T('saved'));renderHome();
 };
-$('saveDiscard').onclick=async()=>{$('saveDlg').close();if(await ask(T('discardAsk'),T('discardYes'))){drop('gps-lay');lay=null;plan=null;stopGps();keepAwake(false);clearMap();renderHome()}else $('saveDlg').showModal()};
+$('saveDiscard').onclick=async()=>{$('saveDlg').close();if(await ask(T('discardAsk'),T('discardYes'))){ev('track_discarded');drop('gps-lay');lay=null;plan=null;stopGps();keepAwake(false);clearMap();renderHome()}else $('saveDlg').showModal()};
 
 /* ---------- following ---------- */
 // state while tracking: {id,start,age,found:[],missed:[],path:[[lat,lng,t,dev]],prog}
@@ -1100,6 +1105,7 @@ const OFF=10; // meters from the laid track that count as "off"
 function startFollow(id,resume,preview){
   tr=tracks().find(x=>x.id===id);if(!tr)return renderHome();
   const finished=!resume&&tr.runs&&tr.runs.length;
+  ev(finished?'result_opened':preview?'preview_opened':'follow_opened',{resume:!!resume});
   mode=finished?'view':preview?'preview':'follow';setTimeout(syncRotBtn,0);run=resume||null;openScreen(tr.name);clearMap();runLine=null;lastProg=run?run.prog:null;wasOff=false;
   geo=prepare(tr);
   casedLine(tr.pts,'#2F9E55');
@@ -1149,7 +1155,7 @@ function drawRun(){
 }
 // an article is open, found or not found. Tapping its marker goes open → found → not found → open.
 function setArt(k,state,how){
-  if(!run)return;run.missed=run.missed||[];run.noAuto=run.noAuto||[];
+  if(!run)return;ev('article_marked_run',{result:state,how:how||'button'});run.missed=run.missed||[];run.noAuto=run.noAuto||[];
   run.found=run.found.filter(x=>x!==k);run.missed=run.missed.filter(x=>x!==k);
   if(state==='found'){run.found.push(k);buzz(how==='auto'?[80,60,80]:60);toast(how==='auto'?T('autoFound',k+1):resolvedAll()?T('allDone'):T('foundMsg',k+1))}
   else if(state==='missed'){run.missed.push(k);buzz(60);toast(T('missedMsg',k+1))}
@@ -1204,6 +1210,7 @@ function renderFollow(){
 }
 async function followMain(){
   if(!run){
+    ev('run_started',{track_age_min:Math.round((Date.now()-tr.start)/60000),articles:tr.arts.length,lead:cfg.lead,alert:cfg.alert});
     run={id:tr.id,start:Date.now(),age:Date.now()-tr.start,found:[],missed:[],noAuto:[],path:[],prog:0};still=null;lastProg=0;
     if(lastPos)run.path.push([lastPos[0],lastPos[1],Date.now(),curLoc?Math.round(curLoc.d):0]);
     store('gps-run',JSON.stringify(run));setFollow(true);buzz(80);if(cfg.alert==='voice')primeVoice();drawArts();renderFollow();return;
@@ -1213,6 +1220,7 @@ async function followMain(){
   const devs=run.path.map(p=>p[3]),maxDev=devs.length?Math.max(...devs):0,onPct=devs.length?Math.round(100*devs.filter(x=>x<=OFF).length/devs.length):0;
   const prog=Math.min(100,Math.round(100*(run.prog||0)/geo.len));
   const rec={start:run.start,end:run.end,age:run.age,found:run.found.slice(),missed:(run.missed||[]).slice(),path:run.path,maxDev,onPct,prog};
+  ev('run_finished',{articles:tr.arts.length,found:rec.found.length,missed:rec.missed.length,on_track_pct:onPct,progress_pct:prog,minutes:Math.round((run.end-run.start)/60000)});
   const all=tracks(),t=all.find(x=>x.id===tr.id);if(t){t.runs=t.runs||[];t.runs.push(rec);saveTracks(all)}
   drop('gps-run');run=null;speechStop();$('missBtn').hidden=true;$('screen').querySelector('.bottom').classList.remove('three');
   // the track is done: reopen it read-only, then show the summary
@@ -1228,7 +1236,7 @@ function showSummary(rec){
     const st=rec.found.includes(k)?'f':rec.missed.includes(k)?'m':'';
     const lbl=document.createElement('b');lbl.textContent=T('artN',k+1);box.append(lbl);
     [['f',T('resFound')],['m',T('resMissed')]].forEach(([c,txt])=>{const b=document.createElement('button');b.type='button';b.className=c+(st===c?' on':'');b.textContent=txt;
-      b.onclick=()=>{rec.found=rec.found.filter(x=>x!==k);rec.missed=rec.missed.filter(x=>x!==k);if(st!==c)(c==='f'?rec.found:rec.missed).push(k);saveRun(rec);showSummary(rec)};box.append(b)});
+      b.onclick=()=>{ev('result_edited',{to:st===c?'unmarked':c==='f'?'found':'missed'});rec.found=rec.found.filter(x=>x!==k);rec.missed=rec.missed.filter(x=>x!==k);if(st!==c)(c==='f'?rec.found:rec.missed).push(k);saveRun(rec);showSummary(rec)};box.append(b)});
   });
   if(!$('sumDlg').open)$('sumDlg').showModal();
 }
@@ -1267,7 +1275,7 @@ function fillSettings(){
   const dist=$('sAlertDist'),lead=$('sLead');
   dist.innerHTML=[5,10,15,20,30].map(v=>`<option value="${v}">${T('m',v)}</option>`).join('');
   lead.innerHTML=[0,5,10].map(v=>`<option value="${v}">${v?T('m',v):T('lead0')}</option>`).join('');
-  $('sAlert').value=cfg.alert;dist.value=cfg.alertDist;lead.value=cfg.lead;$('sRotate').checked=cfg.rotate;$('sLine').value=cfg.line;$('sAlT').checked=cfg.alT;$('sAlA').checked=cfg.alA;$('sAlF').checked=cfg.alF;$('sAlN').checked=cfg.alN;$('sAuto').checked=cfg.auto;
+  $('sAlert').value=cfg.alert;dist.value=cfg.alertDist;lead.value=cfg.lead;$('sRotate').checked=cfg.rotate;$('sLine').value=cfg.line;$('sAlT').checked=cfg.alT;$('sAlA').checked=cfg.alA;$('sAlF').checked=cfg.alF;$('sAlN').checked=cfg.alN;$('sAuto').checked=cfg.auto;$('sStats').checked=(()=>{try{return localStorage.getItem('trk-analytics')!=='off'}catch(e){return true}})();
 }
 function openSettings(){fillSettings();$('setDlg').showModal()}
 $('setBtnHome').onclick=openSettings;$('setBtn').onclick=openSettings;
@@ -1275,6 +1283,8 @@ $('setForm').onsubmit=e=>{
   e.preventDefault();
   cfg={alert:$('sAlert').value,alertDist:+$('sAlertDist').value,lead:+$('sLead').value,rotate:$('sRotate').checked,line:$('sLine').value,alT:$('sAlT').checked,alA:$('sAlA').checked,alF:$('sAlF').checked,alN:$('sAlN').checked,auto:$('sAuto').checked};restyleLines();
   store('gps-settings',JSON.stringify(cfg));$('setDlg').close();
+  try{localStorage.setItem('trk-analytics',$('sStats').checked?'on':'off')}catch(e){}
+  ev('settings_saved',Object.assign({},cfg));
   if(cfg.alert==='voice')primeVoice();if(cfg.rotate)startCompass();
   if(mode)refreshScreen();applyBearing(true);
 };
@@ -1363,6 +1373,7 @@ async function unpackTrack(code){
   return t;
 }
 async function shareTrack(t){
+  ev('track_shared',{articles:t.arts.length,native_share:!!navigator.share});
   let url;try{url=location.href.split('#')[0]+'#share='+await packTrack(t)}catch(e){return}
   if(navigator.share){try{await navigator.share({title:t.name,text:T('shareText',t.name),url});return}catch(e){if(e&&e.name==='AbortError')return}}
   $('linkIn').value=url;$('linkDlg').showModal();setTimeout(()=>$('linkIn').select(),50);
@@ -1388,7 +1399,7 @@ async function checkShared(){
   let t;try{t=await unpackTrack(m[1])}catch(e){toast(T('badLink'));return}
   if(tracks().some(x=>x.start===t.start&&x.name===t.name)){toast(T('alreadySaved'));return}
   const len=Math.round(pathLen(t.pts));
-  if(await ask(T('importAsk',t.name,len,t.arts.length),T('importYes'))){const all=tracks();all.push(t);saveTracks(all);toast(T('imported'));renderHome()}
+  if(await ask(T('importAsk',t.name,len,t.arts.length),T('importYes'))){ev('shared_track_saved');const all=tracks();all.push(t);saveTracks(all);toast(T('imported'));renderHome()}
 }
 
 /* ---------- start ---------- */

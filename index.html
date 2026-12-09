@@ -328,7 +328,9 @@ summary{cursor:pointer;font-weight:600}
   </details>
 </div>
 
+<script src="analytics.js"></script>
 <script>
+const ev=(n,p)=>{try{window.track&&window.track(n,p)}catch(e){}};
 (function(){
 const LEVELS={
   IGP1:{name:'IGP 1',steps:300,legs:3},
@@ -1041,7 +1043,7 @@ function changeCount(d){setCount(objCount+d);if(current)show(`${current.level}-$
 $('objminus').addEventListener('click',()=>changeCount(-1));
 $('objplus').addEventListener('click',()=>changeCount(1));
 
-document.querySelectorAll('#levels button').forEach(b=>b.addEventListener('click',()=>{setLevel(b.dataset.lv);if(mode==='random'){setCount(defObjs(level));fresh()}else{if(!ed.start)ed.area=LEVEL_AREA[level];renderEditor()}}));
+document.querySelectorAll('#levels button').forEach(b=>b.addEventListener('click',()=>{ev('level_chosen',{level:b.dataset.lv,mode});setLevel(b.dataset.lv);if(mode==='random'){setCount(defObjs(level));fresh()}else{if(!ed.start)ed.area=LEVEL_AREA[level];renderEditor()}}));
 
 /* ---------- manual drawing ---------- */
 // The track is stored as a start point plus legs {h: heading 0–7, L: steps}, so every leg stays straight.
@@ -1403,16 +1405,16 @@ function zoom(dir){
 $('zoomOut').addEventListener('click',()=>zoom(-1));
 $('zoomIn').addEventListener('click',()=>zoom(1));
 $('mCopy').addEventListener('click',()=>{
-  const t=edTrack();if(!t.lens.length)return;const c=manualCode(t);
+  const t=edTrack();if(!t.lens.length)return;const c=manualCode(t);ev('code_copied',{from:'manual'});
   pushRecent(c);
   const fallback=()=>{const r=document.createRange();r.selectNodeContents($('mCode'));const s=getSelection();s.removeAllRanges();s.addRange(r);note(T('selected'))};
   try{navigator.clipboard.writeText(c).then(()=>note(T('copied')),fallback)}catch(e){fallback()}
 });
-$('toManual').addEventListener('click',()=>{if(current)loadManual(manualCode(current))});
+$('toManual').addEventListener('click',()=>{if(current){ev('edit_by_hand');loadManual(manualCode(current))}});
 // open the field page with this track as the plan to walk
 const toField=(code,name)=>{location.href='gps.html#plan='+encodeURIComponent(code)+'&n='+encodeURIComponent(name)};
-$('toField').addEventListener('click',()=>{if(current)toField(manualCode(current),codeOf(current))});
-$('mField').addEventListener('click',()=>{const t=edTrack();if(t.lens.length)toField(manualCode(t),LEVELS[level].name)});
+$('toField').addEventListener('click',()=>{if(current)ev('lay_in_field',{from:'random',level:current.level});if(current)toField(manualCode(current),codeOf(current))});
+$('mField').addEventListener('click',()=>{const t=edTrack();if(t.lens.length){ev('lay_in_field',{from:'manual',level});}if(t.lens.length)toField(manualCode(t),LEVELS[level].name)});
 
 function setMode(m){
   mode=m;
@@ -1421,12 +1423,12 @@ function setMode(m){
   store('trk-mode',m);note('');
   if(m==='manual')renderEditor();
 }
-document.querySelectorAll('#tabs button').forEach(b=>b.addEventListener('click',()=>setMode(b.dataset.mode)));
-$('gen').addEventListener('click',fresh);
-$('loadbtn').addEventListener('click',()=>show($('codein').value));
+document.querySelectorAll('#tabs button').forEach(b=>b.addEventListener('click',()=>{ev('tab_opened',{tab:b.dataset.mode});setMode(b.dataset.mode)}));
+$('gen').addEventListener('click',()=>{ev('track_generated',{level,articles:objCount});fresh()});
+$('loadbtn').addEventListener('click',()=>{ev('code_loaded');show($('codein').value)});
 $('codein').addEventListener('keydown',e=>{if(e.key==='Enter')show($('codein').value)});
 $('copybtn').addEventListener('click',()=>{
-  if(!current)return;const c=codeOf(current);
+  if(!current)return;ev('code_copied',{from:'random'});const c=codeOf(current);
   const done=()=>{note(T('copied'))};
   const fallback=()=>{$('codein').value=c;$('codein').select();note(T('selectedBox'))};
   try{navigator.clipboard.writeText(c).then(done,fallback)}catch(e){fallback()}
@@ -1457,7 +1459,7 @@ function langMenu(open){$('langList').hidden=!open;$('langBtn').setAttribute('ar
 $('langBtn').addEventListener('click',e=>{e.stopPropagation();langMenu($('langList').hidden)});
 document.addEventListener('click',e=>{if(!e.target.closest('.langmenu'))langMenu(false)});
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('langList').hidden){langMenu(false);$('langBtn').focus()}});
-document.querySelectorAll('.langopt').forEach(b=>b.addEventListener('click',()=>{langMenu(false);setLang(b.dataset.lang)}));
+document.querySelectorAll('.langopt').forEach(b=>b.addEventListener('click',()=>{langMenu(false);ev('language_changed',{to:b.dataset.lang});setLang(b.dataset.lang)}));
 function setLang(l){
   lang=LANGS[l]?l:'he';store('trk-lang',lang);applyLang();note('');
   if(current){$('svgbox').replaceChildren(draw(current));$('rows').innerHTML=rowsFor(current);
