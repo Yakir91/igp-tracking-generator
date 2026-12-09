@@ -13,6 +13,7 @@
     trials:'<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4M7.5 14.5h3M13.5 14.5h3M7.5 17.5h3"/>'
   };
   var css='.appnav{display:grid;grid-template-columns:repeat(3,1fr);gap:4px;background:#fff;border:1.5px solid #D2D8D1;border-radius:14px;padding:4px;margin:0 0 12px;font-family:"IBM Plex Sans Hebrew",system-ui,sans-serif}'+
+    '.appnav.has-acct{grid-template-columns:repeat(3,1fr) auto}'+
     '.appnav a{display:flex;align-items:center;justify-content:center;gap:7px;min-height:44px;padding:6px 8px;border-radius:10px;color:#17201A;text-decoration:none;font-weight:600;font-size:15px;line-height:1.15;text-align:center}'+
     '.appnav a svg{width:20px;height:20px;flex:none;color:#1D4A33}'+
     '.appnav a[aria-current="page"]{background:#1D4A33;color:#fff}.appnav a[aria-current="page"] svg{color:#fff}'+
@@ -22,7 +23,7 @@
   var st=document.createElement('style');st.textContent=css;document.head.appendChild(st);
   var inTrials=/\/trials\//.test(location.pathname);
   var base=inTrials?'../':'';
-  var here=inTrials?'trials':/gps\.html/.test(location.pathname)?'field':'gen';
+  var here=inTrials?'trials':/gps\.html/.test(location.pathname)?'field':/privacy\.html/.test(location.pathname)?'':'gen';
   function lang(){try{var l=localStorage.getItem('trk-lang');return L[l]?l:'he'}catch(e){return 'he'}}
   function render(){
     var nav=document.getElementById('appnav');if(!nav)return;
@@ -31,6 +32,9 @@
     nav.innerHTML=items.map(function(it){
       return '<a href="'+it[1]+'"'+(it[0]===here?' aria-current="page"':'')+' data-sec="'+it[0]+'"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+ICON[it[0]]+'</svg><span>'+t[it[0]]+'</span></a>';
     }).join('');
+    // the account button (account.js), when accounts are on
+    var acct=window.account&&window.account.enabled&&window.account.navButton;
+    nav.classList.toggle('has-acct',!!acct);if(acct)nav.appendChild(window.account.navButton());
     nav.querySelectorAll('a').forEach(function(a){a.addEventListener('click',function(){try{window.track&&window.track('nav_clicked',{to:a.dataset.sec,from:here})}catch(e){}})});
   }
   window.appNav={render:render};

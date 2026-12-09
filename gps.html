@@ -332,6 +332,7 @@ body:has(#screen:not([hidden])) .toast{bottom:auto;top:calc(215px + env(safe-are
 <script src="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.js"></script>
 <script src="analytics.js"></script>
 <script src="appnav.js"></script>
+<script src="account.js"></script>
 <script>
 const ev=(n,p)=>{try{window.track&&window.track(n,p)}catch(e){}};
 (function(){
@@ -660,7 +661,9 @@ function planGeo(pl,anchor,headingDeg){
 /* ---------- storage ---------- */
 // a track: {id,name,start,end,pts:[[lat,lng,t]],arts:[{ll,cum,t}],runs:[{start,end,age,found,path,maxDev,onPct,prog}]}
 function tracks(){try{return JSON.parse(load('gps-tracks')||'[]')}catch(e){return[]}}
-function saveTracks(a){store('gps-tracks',JSON.stringify(a))}
+function saveTracks(a){store('gps-tracks',JSON.stringify(a));window.account&&account.enabled&&account.changed()}
+// tracks or settings that came from the account while this page is open
+window.addEventListener('trk-synced',e=>{const k=e.detail.kinds;if(k.includes('settings')){try{cfg=Object.assign({},DEF,JSON.parse(load('gps-settings')||'{}'))}catch(x){}}if(k.includes('field_track')&&!mode)renderHome()});
 const pathLen=pts=>{let s=0;for(let i=1;i<pts.length;i++)s+=hav(pts[i-1],pts[i]);return s};
 
 /* ---------- small UI helpers ---------- */
@@ -1284,7 +1287,7 @@ $('setBtnHome').onclick=openSettings;$('setBtn').onclick=openSettings;
 $('setForm').onsubmit=e=>{
   e.preventDefault();
   cfg={alert:$('sAlert').value,alertDist:+$('sAlertDist').value,lead:+$('sLead').value,rotate:$('sRotate').checked,line:$('sLine').value,alT:$('sAlT').checked,alA:$('sAlA').checked,alF:$('sAlF').checked,alN:$('sAlN').checked,auto:$('sAuto').checked};restyleLines();
-  store('gps-settings',JSON.stringify(cfg));$('setDlg').close();
+  store('gps-settings',JSON.stringify(cfg));$('setDlg').close();window.account&&account.enabled&&account.changed();
   try{localStorage.setItem('trk-analytics',$('sStats').checked?'on':'off')}catch(e){}
   ev('settings_saved',Object.assign({},cfg));
   if(cfg.alert==='voice')primeVoice();if(cfg.rotate)startCompass();
