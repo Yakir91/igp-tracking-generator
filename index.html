@@ -163,6 +163,7 @@ summary{cursor:pointer;font-weight:600}
 </head>
 <body>
 <div class="wrap" dir="rtl">
+  <nav id="appnav"></nav>
   <header>
     <h1 data-i18n="title">מחולל מסלולי גישוש</h1>
     <div class="langmenu">
@@ -182,7 +183,6 @@ summary{cursor:pointer;font-weight:600}
     <div class="seg" id="tabs" role="group" aria-label="סוג מסלול" data-i18n-aria="aTabs">
       <button id="tabRandom" data-mode="random" aria-pressed="true" data-i18n="tabRandom">מסלול אקראי</button>
       <button id="tabManual" data-mode="manual" aria-pressed="false" data-i18n="tabManual">ציור ידני</button>
-      <a id="tabGps" href="gps.html" data-i18n="tabGps">מסלול בשטח</a>
     </div>
     <svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
       <defs>
@@ -329,6 +329,7 @@ summary{cursor:pointer;font-weight:600}
 </div>
 
 <script src="analytics.js"></script>
+<script src="appnav.js"></script>
 <script>
 const ev=(n,p)=>{try{window.track&&window.track(n,p)}catch(e){}};
 (function(){
@@ -1461,7 +1462,7 @@ document.addEventListener('click',e=>{if(!e.target.closest('.langmenu'))langMenu
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('langList').hidden){langMenu(false);$('langBtn').focus()}});
 document.querySelectorAll('.langopt').forEach(b=>b.addEventListener('click',()=>{langMenu(false);ev('language_changed',{to:b.dataset.lang});setLang(b.dataset.lang)}));
 function setLang(l){
-  lang=LANGS[l]?l:'he';store('trk-lang',lang);applyLang();note('');
+  lang=LANGS[l]?l:'he';store('trk-lang',lang);applyLang();note('');window.appNav&&appNav.render();
   if(current){$('svgbox').replaceChildren(draw(current));$('rows').innerHTML=rowsFor(current);
     $('summary').textContent=`${LEVELS[current.level].name} · `+T('stats',current.steps,current.lens.length,current.turns.length,current.objs.length)+extrasText(current)}
   renderEditor();

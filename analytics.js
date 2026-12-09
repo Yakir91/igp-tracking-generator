@@ -10,7 +10,7 @@
   var live=location.protocol!=='file:'||ls.get('trk-analytics-test')==='on';
   var id=ls.get('trk-anon-id');
   if(!id){id=(crypto.randomUUID?crypto.randomUUID():'a'+Date.now().toString(36)+Math.random().toString(36).slice(2));ls.set('trk-anon-id',id)}
-  var page=/gps\.html/.test(location.pathname)?'field':'generator';
+  var page=/\/trials\//.test(location.pathname)?'trials':/gps\.html/.test(location.pathname)?'field':'generator';
   var q=[],timer=null;
   var on=function(){return live&&ls.get('trk-analytics')!=='off'};
   function base(){

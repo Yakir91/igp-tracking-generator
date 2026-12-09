@@ -49,3 +49,19 @@
 עברית, אנגלית וגרמנית, לבחירה בראש העמוד (הבחירה נשמרת בדפדפן). העמוד נפתח תמיד על מסלול אקראי ברמת IGP 1.
 
 הכול בקובץ אחד: `index.html`. פותחים אותו בדפדפן, או מפעילים GitHub Pages על הענף `main`.
+
+
+## מבחנים ואליפויות (trials/)
+
+מנהל מבחני הגישוש (לשעבר tracking-management-tool) הוא עכשיו חלק מאותו אתר, בכתובת `/trials/`. כל שלושת החלקים חולקים תפריט עליון (`appnav.js`) ואירועי שימוש אנונימיים (`analytics.js`).
+
+- הקוד שלו נמצא ב-`trials-app/` (React, TypeScript, Vite), עם הבדיקות שלו.
+- כל דחיפה ל-`main` מריצה את בדיקות המבחנים, בונה אותם ומפרסמת את כל האתר (`.github/workflows/pages.yml`). ב-GitHub צריך להגדיר Settings → Pages → Source: **GitHub Actions**.
+
+```sh
+cd trials-app
+npm install
+npm run dev        # שרת פיתוח
+npm test           # בדיקות חוקי המבחן
+npm run test:e2e   # בדיקות דפדפן
+```

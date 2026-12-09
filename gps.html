@@ -187,8 +187,9 @@ body:has(#screen:not([hidden])) .toast{bottom:auto;top:calc(215px + env(safe-are
 
 <!-- home: saved tracks -->
 <main id="home" class="home gut">
+  <nav id="appnav"></nav>
   <div class="topbar">
-    <a class="backlink" href="index.html"><span data-icon="back" class="flipx"></span><span data-i18n="backGen">מחולל המסלולים</span></a>
+    <span></span>
     <span class="topacts">
       <button class="iconbtn" id="setBtnHome"><span data-icon="gear"></span><span data-i18n="settings">הגדרות</span></button>
       <select id="lang" class="langsel" aria-label="שפה">
@@ -330,6 +331,7 @@ body:has(#screen:not([hidden])) .toast{bottom:auto;top:calc(215px + env(safe-are
 
 <script src="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.js"></script>
 <script src="analytics.js"></script>
+<script src="appnav.js"></script>
 <script>
 const ev=(n,p)=>{try{window.track&&window.track(n,p)}catch(e){}};
 (function(){
@@ -710,7 +712,7 @@ const draftRun=()=>{try{return JSON.parse(load('gps-run')||'null')}catch(e){retu
 $('draftResume').onclick=()=>{startCompass();const l=draftLay(),r=draftRun();if(l)startLay(l);else if(r)startFollow(r.id,r)};
 $('draftDiscard').onclick=()=>{drop('gps-lay');drop('gps-run');renderHome()};
 $('newTrack').onclick=()=>{startCompass();startLay(null)};
-$('lang').onchange=()=>{lang=DIRS[$('lang').value]?$('lang').value:'he';store('trk-lang',lang);ev('language_changed',{to:lang});applyLang();if(mode)refreshScreen();else renderHome()};
+$('lang').onchange=()=>{lang=DIRS[$('lang').value]?$('lang').value:'he';store('trk-lang',lang);ev('language_changed',{to:lang});window.appNav&&appNav.render();applyLang();if(mode)refreshScreen();else renderHome()};
 
 /* ---------- map (MapLibre: drawn on the graphics chip, so moving and turning stay smooth) ---------- */
 // Points in this file are [lat, lng]; MapLibre wants [lng, lat].
