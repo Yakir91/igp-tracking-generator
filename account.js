@@ -29,16 +29,25 @@
   var TX={
     he:{signIn:'התחברות',google:'התחברות עם Google',why:'המסלולים, המבחנים וההגדרות יישמרו בחשבון שלך, כדי שיהיו בכל מכשיר ולא ילכו לאיבוד אם הטלפון יתחלף.',
         privacy:'מה נשמר ואיך',synced:function(t){return 'סונכרן לאחרונה ב-'+t},never:'עוד לא סונכרן',syncing:'מסנכרן…',syncNow:'סנכרן עכשיו',
-        signOut:'התנתקות',outNote:'אחרי התנתקות הנתונים נשארים גם בטלפון הזה.',close:'סגירה',offline:'אין חיבור. הנתונים נשמרים בטלפון ויסונכרנו כשיחזור החיבור.',
-        failed:'הסנכרון נכשל. ננסה שוב בעוד רגע.',account:'החשבון שלי',pulled:'נתונים מהחשבון עודכנו בטלפון',me:'חשבון'},
+        signOut:'התנתקות',outNote:'בהתנתקות הנתונים יוסרו מהטלפון הזה, ויישארו שמורים בחשבון שלך.',close:'סגירה',offline:'אין חיבור. הנתונים נשמרים בטלפון ויסונכרנו כשיחזור החיבור.',
+        failed:'הסנכרון נכשל. ננסה שוב בעוד רגע.',account:'החשבון שלי',pulled:'נתונים מהחשבון עודכנו בטלפון',me:'חשבון',
+        gateTitle:'אפליקציית הגישוש',gateSub:'מחולל מסלולים, מסלול בשטח ומבחנים, במקום אחד.',gateWhy:'כדי להשתמש באפליקציה צריך להתחבר עם חשבון Google. המסלולים והמבחנים שלך נשמרים בחשבון, ומחכים לך בכל מכשיר.',
+        inApp:'ההתחברות עם Google לא עובדת בתוך האפליקציה הזו. פתחו את הקישור בדפדפן (Chrome או Safari).',copyLink:'העתקת הקישור',copied:'הקישור הועתק',
+        outOffline:'אין חיבור. אפשר להתנתק כשהחיבור יחזור, כדי שלא יאבדו שינויים.',outDraft:'יש מסלול שמונח עכשיו או גישוש שלא הסתיים. הם יימחקו מהטלפון בהתנתקות.',outAnyway:'להתנתק בכל זאת',outFailed:'הסנכרון האחרון לא הצליח, אז לא התנתקנו. נסו שוב בעוד רגע.'},
     en:{signIn:'Sign in',google:'Sign in with Google',why:'Your tracks, trials and settings are kept in your account, so they are on every device and are not lost if you change phones.',
         privacy:'What is kept, and how',synced:function(t){return 'Last synced at '+t},never:'Not synced yet',syncing:'Syncing…',syncNow:'Sync now',
-        signOut:'Sign out',outNote:'After signing out, your data also stays on this phone.',close:'Close',offline:'No connection. Your data is safe on the phone and syncs when the connection is back.',
-        failed:'Sync failed. Trying again shortly.',account:'My account',pulled:'Data from your account was updated on this phone',me:'Account'},
+        signOut:'Sign out',outNote:'Signing out removes your data from this phone. It stays in your account.',close:'Close',offline:'No connection. Your data is safe on the phone and syncs when the connection is back.',
+        failed:'Sync failed. Trying again shortly.',account:'My account',pulled:'Data from your account was updated on this phone',me:'Account',
+        gateTitle:'The tracking app',gateSub:'Track generator, field track and trials in one place.',gateWhy:'Sign in with your Google account to use the app. Your tracks and trials are kept in your account and are there on every device.',
+        inApp:'Google sign-in does not work inside this app. Open the link in your browser (Chrome or Safari).',copyLink:'Copy the link',copied:'Link copied',
+        outOffline:'No connection. You can sign out when it is back, so no changes are lost.',outDraft:'A track is being laid or a dog is still on a track. Signing out removes them from this phone.',outAnyway:'Sign out anyway',outFailed:'The last sync did not go through, so you are still signed in. Try again in a moment.'},
     de:{signIn:'Anmelden',google:'Mit Google anmelden',why:'Deine Fährten, Prüfungen und Einstellungen werden in deinem Konto gespeichert, damit sie auf jedem Gerät sind und bei einem neuen Handy nicht verloren gehen.',
         privacy:'Was gespeichert wird und wie',synced:function(t){return 'Zuletzt synchronisiert um '+t},never:'Noch nicht synchronisiert',syncing:'Synchronisiere…',syncNow:'Jetzt synchronisieren',
-        signOut:'Abmelden',outNote:'Nach dem Abmelden bleiben deine Daten auch auf diesem Handy.',close:'Schließen',offline:'Keine Verbindung. Die Daten sind auf dem Handy sicher und werden synchronisiert, sobald die Verbindung zurück ist.',
-        failed:'Synchronisierung fehlgeschlagen. Neuer Versuch in Kürze.',account:'Mein Konto',pulled:'Daten aus deinem Konto wurden auf diesem Handy aktualisiert',me:'Konto'}
+        signOut:'Abmelden',outNote:'Beim Abmelden werden deine Daten von diesem Handy entfernt. Im Konto bleiben sie erhalten.',close:'Schließen',offline:'Keine Verbindung. Die Daten sind auf dem Handy sicher und werden synchronisiert, sobald die Verbindung zurück ist.',
+        failed:'Synchronisierung fehlgeschlagen. Neuer Versuch in Kürze.',account:'Mein Konto',pulled:'Daten aus deinem Konto wurden auf diesem Handy aktualisiert',me:'Konto',
+        gateTitle:'Die Fährten-App',gateSub:'Fährtengenerator, Fährte im Gelände und Prüfungen an einem Ort.',gateWhy:'Melde dich mit deinem Google-Konto an, um die App zu nutzen. Deine Fährten und Prüfungen werden in deinem Konto gespeichert und sind auf jedem Gerät da.',
+        inApp:'Die Google-Anmeldung funktioniert nicht in dieser App. Öffne den Link im Browser (Chrome oder Safari).',copyLink:'Link kopieren',copied:'Link kopiert',
+        outOffline:'Keine Verbindung. Abmelden geht wieder, sobald die Verbindung zurück ist, damit keine Änderungen verloren gehen.',outDraft:'Eine Fährte wird gerade gelegt oder ein Hund ist noch auf der Fährte. Beim Abmelden wird das von diesem Handy entfernt.',outAnyway:'Trotzdem abmelden',outFailed:'Die letzte Synchronisierung hat nicht geklappt, daher bist du noch angemeldet. Versuch es gleich noch einmal.'}
   };
   var t=function(k){return TX[lang()][k]};
 
@@ -80,7 +89,28 @@
   var ref=(CFG.url.match(/^https:\/\/([^.]+)\./)||[])[1]||'';
   var hasSession=!!ls.get('sb-'+ref+'-auth-token')||/[?&]code=/.test(location.search);
 
+  /* ---------- sign-in is required, except on the privacy page ---------- */
+  // Someone who was never signed in on this phone sees only the sign-in screen. Someone signed in keeps working
+  // with no signal: the saved session is enough until the phone is online again and it can be checked.
+  var mustSignIn=!/privacy\.html/.test(location.pathname);
+  // a shared link (#share=, #plan=, #t=, #s=) is remembered through the trip to Google and back
+  // and taken off the address, so the page does not act on it (or ask for GPS) behind the sign-in screen
+  if(mustSignIn&&!hasSession&&location.hash.length>1){try{sessionStorage.setItem('trk-return-hash',location.hash);history.replaceState(null,'',location.pathname+location.search)}catch(e){}}
+  var lockCss=document.createElement('style');lockCss.textContent='html.trk-locked body>*:not(#trkGate):not(.accttoast){display:none!important}';document.head.appendChild(lockCss);
+  function lock(){document.documentElement.classList.add('trk-locked');whenBody(showGate)}
+  function unlock(){document.documentElement.classList.remove('trk-locked');var g=document.getElementById('trkGate');if(g)g.remove()}
+  function whenBody(f){if(document.body)f();else document.addEventListener('DOMContentLoaded',f)}
+  if(mustSignIn&&!hasSession)lock();
+  // a link that arrives while the sign-in screen is up (same page, new #…) is set aside the same way
+  window.addEventListener('hashchange',function(){if(!document.documentElement.classList.contains('trk-locked')||location.hash.length<2)return;try{sessionStorage.setItem('trk-return-hash',location.hash);history.replaceState(null,'',location.pathname+location.search)}catch(e){}});
+
   function setUser(u){
+    if(u){
+      unlock();
+      // back from Google with a shared link: open it now
+      var back=null;try{back=sessionStorage.getItem('trk-return-hash');sessionStorage.removeItem('trk-return-hash')}catch(e){}
+      if(back&&!location.hash){history.replaceState(null,'',location.pathname+back);location.reload();return}
+    }else if(mustSignIn&&!(hasSession&&!navigator.onLine))lock();
     var was=A.user&&A.user.id;A.user=u?{id:u.id,name:(u.user_metadata&&(u.user_metadata.full_name||u.user_metadata.name))||u.email||'',email:u.email||'',avatar:u.user_metadata&&u.user_metadata.avatar_url}:null;
     A.state=u?'in':'out';render();
     if(u&&u.id!==was)sync('signin');
@@ -101,11 +131,28 @@
       return c.auth.signInWithOAuth({provider:'google',options:{redirectTo:back,queryParams:{prompt:'select_account'}}});
     }).catch(function(){A.error='lib';render()});
   };
-  A.signOut=function(){
-    ev('signed_out');
-    flushSoon(0);
-    lib().then(function(c){return c.auth.signOut()}).then(function(){ls.del('trk-sync');setUser(null);closeSheet()});
+  // Sign out sends what is left, then removes this person's data from the phone (it stays in the account),
+  // so whoever signs in next on this phone starts clean and never uploads someone else's tracks.
+  var MINE=['gps-tracks','tracking-trial-manager-v8','gps-settings','gps-lay','gps-run','trk-sync'];
+  A.signOut=function(force){
+    if(!navigator.onLine){note(t('outOffline'));return}
+    if(!force&&(ls.get('gps-lay')||ls.get('gps-run'))){note(t('outDraft'),t('outAnyway'));return}
+    clearTimeout(timer);
+    waitIdle().then(function(){return sync('signout')}).then(function(){
+      if(A.error){note(t('outFailed'));return}
+      ev('signed_out');
+      return lib().then(function(c){return c.auth.signOut()}).then(function(){MINE.forEach(ls.del);location.reload()});
+    });
   };
+  function waitIdle(){return new Promise(function(res){(function w(){if(!busy)res();else setTimeout(w,200)})()})}
+  // a message in the account panel, with an optional second button (sign out anyway)
+  function note(msg,anyway){
+    var sh=document.getElementById('acctSheet');if(!sh)return toast(msg);
+    var n=sh.querySelector('.acctnote');if(n)n.remove();
+    n=document.createElement('div');n.className='acctnote';n.textContent=msg;
+    if(anyway){var b=document.createElement('button');b.textContent=anyway;b.onclick=function(){A.signOut(true)};n.appendChild(b)}
+    sh.firstChild.insertBefore(n,sh.querySelector('#acctOut').nextSibling);
+  }
 
   /* ---------- sync ---------- */
   var busy=false,again=false,timer=null;
@@ -199,6 +246,14 @@
     '.acctsheet button.pri{background:#1D4A33;border-color:#1D4A33;color:#fff}.acctsheet button.gg{background:#fff;border-color:#9AA59D}'+
     '.acctsheet .who{display:flex;align-items:center;gap:12px}.acctsheet .who .av{width:44px;height:44px;border-radius:50%;background:#1D4A33;color:#fff;display:grid;place-items:center;font-weight:700;overflow:hidden}.acctsheet .who .av img{width:100%;height:100%}'+
     '.acctsheet .st{font-size:15px;color:#237A45;font-weight:600}.acctsheet .st.err{color:#C4471D}.acctsheet a{color:#1D4A33;font-weight:600;font-size:15px}'+
+    '#trkGate{position:fixed;inset:0;z-index:4000;background:#ECEFEA;display:flex;align-items:center;justify-content:center;padding:20px;overflow:auto;font-family:"IBM Plex Sans Hebrew",system-ui,sans-serif;color:#17201A}'+
+    '#trkGate .gcard{width:100%;max-width:440px;background:#fff;border:1.5px solid #D2D8D1;border-radius:20px;padding:28px 22px;display:flex;flex-direction:column;gap:14px;font-size:17px;line-height:1.55}'+
+    '#trkGate .gmark{width:56px;height:56px;border-radius:14px;background:#1D4A33;color:#fff;display:grid;place-items:center}#trkGate .gmark svg{width:32px;height:32px}'+
+    '#trkGate h1{margin:4px 0 0;font-size:30px;line-height:1.15}#trkGate p{margin:0}#trkGate .gsub{color:#58645B;margin-top:-6px}#trkGate .gwarn{background:#FBE7B5;border-radius:10px;padding:10px 12px;font-weight:600}'+
+    '#trkGate button{min-height:56px;border-radius:12px;font:600 18px "IBM Plex Sans Hebrew",system-ui,sans-serif;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:12px;border:1.5px solid #9AA59D;background:#fff;color:#17201A}'+
+    '#trkGate a{color:#1D4A33;font-weight:600;font-size:15px}#trkGate .glang{display:flex;gap:6px;justify-content:center;border-top:1px solid #D2D8D1;padding-top:12px}'+
+    '#trkGate .glang button{min-height:40px;border:0;background:transparent;font-size:15px;color:#58645B;padding:4px 10px}#trkGate .glang button[aria-pressed="true"]{color:#1D4A33;text-decoration:underline;text-underline-offset:4px}'+
+    '.acctnote{background:#FBE7B5;border-radius:10px;padding:10px 12px;font-size:15px;font-weight:600;display:flex;flex-direction:column;gap:8px}'+
     '.accttoast{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(24px + env(safe-area-inset-bottom,0px));z-index:3001;background:#17201A;color:#ECEFEA;padding:10px 16px;border-radius:12px;font:600 15px "IBM Plex Sans Hebrew",system-ui,sans-serif;max-width:calc(100vw - 32px)}';
   var st=document.createElement('style');st.textContent=css;document.head.appendChild(st);
   var esc=function(s){return String(s).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})};
@@ -228,7 +283,7 @@
         '<div class="st'+(A.error&&A.error!=='offline'?' err':'')+'">'+esc(status)+'</div>'+
         '<button class="pri" id="acctSync">'+esc(t('syncNow'))+'</button><button id="acctOut">'+esc(t('signOut'))+'</button><p>'+esc(t('outNote'))+'</p>'+
         '<a href="'+base+'privacy.html" target="_blank" rel="noopener">'+esc(t('privacy'))+'</a><button id="acctClose">'+esc(t('close'))+'</button>';
-      box.querySelector('#acctSync').onclick=A.syncNow;box.querySelector('#acctOut').onclick=A.signOut;
+      box.querySelector('#acctSync').onclick=A.syncNow;box.querySelector('#acctOut').onclick=function(){A.signOut(false)};
     }
     box.querySelector('#acctClose').onclick=closeSheet;
   }
@@ -243,8 +298,24 @@
   }
   function escKey(e){if(e.key==='Escape')closeSheet()}
   function closeSheet(){var sh=document.getElementById('acctSheet');if(sh)sh.remove();document.removeEventListener('keydown',escKey)}
+  // the sign-in screen that covers every page until someone signs in
+  var inApp=/FBAN|FBAV|Instagram|Line\/|LinkedInApp|Snapchat|TikTok|; wv\)/.test(navigator.userAgent);
+  function showGate(){
+    if(!document.documentElement.classList.contains('trk-locked'))return;
+    var g=document.getElementById('trkGate');if(!g){g=document.createElement('div');g.id='trkGate';document.body.appendChild(g)}
+    var L=lang();g.dir=L==='he'?'rtl':'ltr';g.lang=L;
+    g.innerHTML='<div class="gcard"><span class="gmark"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 22V3" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" fill="none"/><path d="M6 4h12l-3 4 3 4H6z" fill="currentColor"/></svg></span>'+
+      '<h1>'+esc(t('gateTitle'))+'</h1><p class="gsub">'+esc(t('gateSub'))+'</p><p>'+esc(t('gateWhy'))+'</p>'+
+      (inApp?'<p class="gwarn">'+esc(t('inApp'))+'</p><button id="gCopy">'+esc(t('copyLink'))+'</button>':'<button class="gg" id="gGoogle">'+G+'<span>'+esc(t('google'))+'</span></button>')+
+      '<a href="'+base+'privacy.html">'+esc(t('privacy'))+'</a>'+
+      '<div class="glang">'+[['he','Hebrew'],['en','English'],['de','Deutsch']].map(function(x){return '<button data-l="'+x[0]+'"'+(x[0]===L?' aria-pressed="true"':'')+'>'+x[1]+'</button>'}).join('')+'</div></div>';
+    var gg=g.querySelector('#gGoogle');if(gg)gg.onclick=A.signIn;
+    var gc=g.querySelector('#gCopy');if(gc)gc.onclick=function(){try{navigator.clipboard.writeText(location.href);toast(t('copied'))}catch(e){}};
+    g.querySelectorAll('.glang button').forEach(function(b){b.onclick=function(){ls.set('trk-lang',b.dataset.l);showGate()}});
+    lib().catch(function(){}); // ready for the tap
+  }
   function toast(msg){var d=document.createElement('div');d.className='accttoast';d.setAttribute('role','status');d.textContent=msg;document.body.appendChild(d);setTimeout(function(){d.remove()},3500)}
 
   if(hasSession)start();
-  render();
+  whenBody(render);
 })();

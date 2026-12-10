@@ -160,6 +160,7 @@ summary{cursor:pointer;font-weight:600}
 @media (max-width:560px){#tool{grid-auto-flow:row;grid-template-columns:1fr 1fr}#tool button:nth-child(odd of :not([hidden])):nth-last-child(1 of :not([hidden])){grid-column:span 2}}
 .linkbtn{font:600 14px var(--f-body);background:transparent;border:1px solid var(--line);color:var(--ink);border-radius:8px;padding:4px 10px;cursor:pointer}
 </style>
+<script src="account.js"></script>
 </head>
 <body>
 <div class="wrap" dir="rtl">
@@ -330,7 +331,6 @@ summary{cursor:pointer;font-weight:600}
 
 <script src="analytics.js"></script>
 <script src="appnav.js"></script>
-<script src="account.js"></script>
 <script>
 const ev=(n,p)=>{try{window.track&&window.track(n,p)}catch(e){}};
 (function(){

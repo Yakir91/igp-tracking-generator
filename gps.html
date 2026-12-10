@@ -182,6 +182,7 @@ dialog label.chk input{width:24px;height:24px;min-height:0;accent-color:var(--fo
 body:has(#screen:not([hidden])) .toast{bottom:auto;top:calc(215px + env(safe-area-inset-top,0px))}
 @media (prefers-reduced-motion:no-preference){.toast{transition:opacity .2s}}
 </style>
+<script src="account.js"></script>
 </head>
 <body>
 
@@ -332,7 +333,6 @@ body:has(#screen:not([hidden])) .toast{bottom:auto;top:calc(215px + env(safe-are
 <script src="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.js"></script>
 <script src="analytics.js"></script>
 <script src="appnav.js"></script>
-<script src="account.js"></script>
 <script>
 const ev=(n,p)=>{try{window.track&&window.track(n,p)}catch(e){}};
 (function(){
