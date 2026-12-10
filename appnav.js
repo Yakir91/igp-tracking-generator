@@ -12,8 +12,11 @@
     field:'<path d="M5 22V3" stroke-width="2.4"/><path d="M6 4h12l-3 4 3 4H6z" fill="currentColor" stroke="none"/>',
     trials:'<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4M7.5 14.5h3M13.5 14.5h3M7.5 17.5h3"/>'
   };
-  var css='.appnav{display:grid;grid-template-columns:repeat(3,1fr);gap:4px;background:#fff;border:1.5px solid #D2D8D1;border-radius:14px;padding:4px;margin:0 0 12px;font-family:"IBM Plex Sans Hebrew",system-ui,sans-serif}'+
-    '.appnav.has-acct{grid-template-columns:repeat(3,1fr) auto}'+
+  var css='.appnav{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px;background:#fff;border:1.5px solid #D2D8D1;border-radius:14px;padding:4px;margin:0 0 12px;font-family:"IBM Plex Sans Hebrew",system-ui,sans-serif}'+
+    '.appnav.has-acct{grid-template-columns:repeat(3,minmax(0,1fr)) auto}'+
+    '.appnav a span{min-width:0;overflow-wrap:anywhere}'+
+    // on a phone with the account button there is less room: icon above the word, a little smaller
+    '@media (max-width:540px){.appnav.has-acct a{flex-direction:column;gap:2px;font-size:13px;padding:5px 4px}.appnav.has-acct a svg{width:18px;height:18px}}'+
     '.appnav a{display:flex;align-items:center;justify-content:center;gap:7px;min-height:44px;padding:6px 8px;border-radius:10px;color:#17201A;text-decoration:none;font-weight:600;font-size:15px;line-height:1.15;text-align:center}'+
     '.appnav a svg{width:20px;height:20px;flex:none;color:#1D4A33}'+
     '.appnav a[aria-current="page"]{background:#1D4A33;color:#fff}.appnav a[aria-current="page"] svg{color:#fff}'+
