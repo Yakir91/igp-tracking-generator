@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { dur, fmt, pad, shareSummary, warnings } from '../engine';
+import { dur, fmt, shareSummary, warnings } from '../engine';
 import { store } from '../state/store';
 import { useStore } from './common';
 import { MapView } from './MapView';
@@ -43,7 +43,7 @@ function Clock() {
     const iv = setInterval(() => setNow(new Date()), 15000);
     return () => clearInterval(iv);
   }, []);
-  return <span className="clock" aria-live="off">{pad(now.getHours())}:{pad(now.getMinutes())}</span>;
+  return <span className="clock" aria-live="off">{fmt(now.getHours() * 60 + now.getMinutes())}</span>;
 }
 
 function Header() {

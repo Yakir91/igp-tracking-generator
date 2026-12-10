@@ -57,13 +57,16 @@ export const hm = (str: string | null | undefined) => {
   return h * 60 + (m || 0);
 };
 
-/** Minutes to "HH:MM" (with "(+1)" past midnight). */
+/** Minutes to a clock time in 12-hour form, "7:05 AM" (with "(+1)" past midnight),
+ *  the same form as the time boxes show, so every time on screen reads alike. */
 export const fmt = (m: number | null | undefined) => {
   if (m == null || !isFinite(m)) return '—';
   const r = Math.round(m);
   const d = Math.floor(r / 1440);
   const x = ((r % 1440) + 1440) % 1440;
-  return pad(Math.floor(x / 60)) + ':' + pad(x % 60) + (d > 0 ? ' (+' + d + ')' : '');
+  const h = Math.floor(x / 60);
+  // marked as one left-to-right piece, so in Hebrew it still reads "7:05 AM" and not "AM 7:05"
+  return '\u2066' + (h % 12 || 12) + ':' + pad(x % 60) + (h < 12 ? ' AM' : ' PM') + (d > 0 ? ' (+' + d + ')' : '') + '\u2069';
 };
 
 /** Minutes to "HH:MM" for <input type=time>. */
