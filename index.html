@@ -67,7 +67,13 @@ button:focus-visible,input:focus-visible,summary:focus-visible{outline:3px solid
 .panel{background:var(--paper);border:1px solid var(--line);border-radius:12px;min-width:0}
 .map{padding:10px}
 .map svg{display:block;width:100%;height:auto;max-height:72vh}
-.maphead{display:flex;justify-content:space-between;align-items:baseline;gap:10px;padding:6px 8px 4px;flex-wrap:wrap}
+/* the summary on its own line; under it the code on one side and the two actions together on the other */
+.maphead{display:flex;justify-content:space-between;align-items:center;gap:6px 12px;padding:6px 8px 4px;flex-wrap:wrap}
+.maphead .summary{flex-basis:100%}
+.mapacts{display:flex;gap:8px;flex-wrap:wrap}
+.mapacts .linkbtn{min-height:38px}
+/* on a phone the actions get their own line, in every language */
+@media (max-width:560px){.maphead .codeline{flex-basis:100%}}
 .code{font-family:var(--f-mono);font-size:15px;letter-spacing:.04em}
 .summary{color:var(--muted);font-size:15px}
 
@@ -140,7 +146,8 @@ summary{cursor:pointer;font-weight:600}
 .checks li.bad::before{content:"!";background:var(--flag);color:var(--paper)}
 .checks li.info::before{content:"•";background:var(--line);color:var(--ink)}
 .mcode{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
-.mcode .code{overflow-wrap:anywhere;min-width:0;flex:1 1 160px}
+.mcode .code{overflow-wrap:anywhere;min-width:0;flex:1 1 100%} /* the code on its own line, both actions together under it */
+.mcode .btn{flex:1 1 0;min-width:0;padding-inline:10px;max-width:260px}
 .toprow{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between}
 #tabs button{min-width:0;padding:9px 14px}
 #tabs a{font:600 16px var(--f-body);color:var(--ink);text-decoration:none;padding:9px 14px;border-inline-start:1px solid var(--line);display:flex;align-items:center}
@@ -286,9 +293,11 @@ summary{cursor:pointer;font-weight:600}
     <section class="panel map" aria-label="מפת המסלול" data-i18n-aria="aMap">
       <div class="maphead">
         <span class="summary" id="summary"></span>
-        <span><span data-i18n="codeLbl">קוד:</span> <span class="code" id="code" dir="ltr"></span></span>
-        <button class="linkbtn" id="toManual" data-i18n="toManual">ערוך ידנית</button>
-        <button class="linkbtn" id="toField" data-i18n="toField">הנח בשטח</button>
+        <span class="codeline"><span data-i18n="codeLbl">קוד:</span> <span class="code" id="code" dir="ltr"></span></span>
+        <span class="mapacts">
+          <button class="linkbtn" id="toManual" data-i18n="toManual">ערוך ידנית</button>
+          <button class="linkbtn" id="toField" data-i18n="toField">הנח בשטח</button>
+        </span>
       </div>
       <div id="svgbox"></div>
     </section>
