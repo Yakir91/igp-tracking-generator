@@ -25,7 +25,9 @@
   var base=inTrials?'../':'';
   var here=inTrials?'trials':/gps\.html/.test(location.pathname)?'field':/privacy\.html/.test(location.pathname)?'':'gen';
   function lang(){try{var l=localStorage.getItem('trk-lang');return L[l]?l:'he'}catch(e){return 'he'}}
+  var shown=lang(); // the language this page is showing
   function render(){
+    shown=lang();
     var nav=document.getElementById('appnav');if(!nav)return;
     var t=L[lang()];nav.className='appnav';nav.setAttribute('aria-label',t.aria);
     var items=[['gen',base+'index.html'],['field',base+'gps.html'],['trials',base+'trials/']];
@@ -38,5 +40,10 @@
     nav.querySelectorAll('a').forEach(function(a){a.addEventListener('click',function(){try{window.track&&window.track('nav_clicked',{to:a.dataset.sec,from:here})}catch(e){}})});
   }
   window.appNav={render:render};
+  // A page the browser keeps open (another tab, or one shown again with Back) still shows the language it
+  // was opened in. When it comes back into view and the language was changed elsewhere, load it again.
+  function stale(){try{return localStorage.getItem('trk-lang')!==null&&lang()!==shown}catch(e){return false}}
+  window.addEventListener('pageshow',function(){if(stale())location.reload()});
+  document.addEventListener('visibilitychange',function(){if(document.visibilityState==='visible'&&stale())location.reload()});
   if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',render);else render();
 })();
