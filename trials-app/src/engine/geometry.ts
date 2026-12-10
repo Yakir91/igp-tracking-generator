@@ -1,4 +1,5 @@
 import type { Pt } from './types';
+import * as I from '../i18n';
 
 export const D = Math.PI / 180;
 export type BBox = [number, number, number, number];
@@ -47,7 +48,7 @@ export function polyArea(poly: Pt[]) {
 export const bearingOf = (a: Pt, b: Pt) => ((Math.atan2(b[0] - a[0], b[1] - a[1]) / D) + 360) % 360;
 
 const DIRS = ['צפון', 'צפון-מזרח', 'מזרח', 'דרום-מזרח', 'דרום', 'דרום-מערב', 'מערב', 'צפון-מערב'];
-export const dirName = (b: number) => DIRS[Math.round((((b % 360) + 360) % 360) / 45) % 8];
+export const dirName = (b: number) => I.t(DIRS[Math.round((((b % 360) + 360) % 360) / 45) % 8]);
 
 export function bboxOf(pts: Pt[], pad = 0): BBox {
   let x0 = Infinity, y0 = Infinity, x1 = -Infinity, y1 = -Infinity;

@@ -1,18 +1,28 @@
 import { LEVELS, LKEYS } from './levels';
 import type { LevelKey, Layout, MapState, TrialState } from './types';
 import { todayISO, uid } from './util';
+import * as I from '../i18n';
 
 export const STORE_KEY = 'tracking-trial-manager-v8';
 /** Keys of the single-file version, read once to migrate. */
 const LEGACY_KEYS = ['tracking-trial-manager-v7', 'tracking-trial-manager-v6'];
 
-const DEMO: [string, string, LevelKey][] = [
+const DEMO_HE: [string, string, LevelKey][] = [
   ['אבי לוי', 'ברק', 'FPR1'], ['מיכל כהן', 'שאדו', 'FPR1'], ['רון אזולאי', 'טייסון', 'FPR1'], ['נועה פרץ', 'ליה', 'FPR1'],
   ['דני ביטון', 'אקסל', 'FPR1'], ['שירה מזרחי', 'נלה', 'FPR1'], ['עומר דהן', 'זאוס', 'FPR1'],
   ['יעל גבאי', 'בלה', 'FPR2'], ['איתי שושן', 'רקס', 'FPR2'],
   ['גיל אוחיון', 'אסטור', 'FPR3'], ['הדס חדד', 'מאיה', 'FPR3'], ['ליאור עמר', 'דרייק', 'FPR3'],
   ['תמר וקנין', 'סקיי', 'IFH1'], ['אלון יוסף', 'ראמבו', 'IFH2'], ['רותם אברהם', 'קירה', 'IFH3'],
 ];
+const DEMO_INTL: [string, string, LevelKey][] = [
+  ['Anna Weber', 'Bruno', 'FPR1'], ['Mark Evans', 'Shadow', 'FPR1'], ['Lena Fischer', 'Tyson', 'FPR1'], ['Tom Becker', 'Lia', 'FPR1'],
+  ['Sara Klein', 'Axel', 'FPR1'], ['David Moore', 'Nala', 'FPR1'], ['Julia Hoffmann', 'Zeus', 'FPR1'],
+  ['Paul Wagner', 'Bella', 'FPR2'], ['Emma Taylor', 'Rex', 'FPR2'],
+  ['Lukas Braun', 'Astor', 'FPR3'], ['Mia Schulz', 'Maya', 'FPR3'], ['Chris Walker', 'Drake', 'FPR3'],
+  ['Nina Wolf', 'Sky', 'IFH1'], ['Jonas Richter', 'Rambo', 'IFH2'], ['Laura Koch', 'Kira', 'IFH3'],
+];
+/** The example list, in names that fit the language the app opens in. */
+const DEMO = I.lang === 'he' ? DEMO_HE : DEMO_INTL;
 
 export const demoLayout = (): Layout => ({
   fields: [[[0, 0], [1300, -20], [1330, 900], [650, 960], [-20, 880]]],
@@ -94,9 +104,9 @@ export function saveState(st: TrialState, storage: Storage | null = typeof local
       const c = JSON.parse(JSON.stringify(st)) as TrialState;
       if (c.map.image) c.map.image.url = null;
       storage.setItem(STORE_KEY, JSON.stringify(c));
-      return 'תמונת האוויר גדולה מדי לשמירה בדפדפן, ויש להעלות אותה שוב בפתיחה הבאה.';
+      return I.t('תמונת האוויר גדולה מדי לשמירה בדפדפן, ויש להעלות אותה שוב בפתיחה הבאה.');
     } catch {
-      return 'השמירה בדפדפן נכשלה. השתמשו בגיבוי בלשונית ההגדרות.';
+      return I.t('השמירה בדפדפן נכשלה. השתמשו בגיבוי בלשונית ההגדרות.');
     }
   }
 }

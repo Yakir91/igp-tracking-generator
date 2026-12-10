@@ -1,3 +1,4 @@
+import * as I from '../i18n';
 /** Random source. Swappable so tests can run deterministically. */
 let random: () => number = Math.random;
 export const setRandom = (fn: () => number) => {
@@ -72,11 +73,11 @@ export const hmStr = (m: number) => {
   return pad(Math.floor(x / 60)) + ':' + pad(x % 60);
 };
 
-export const rng = (a: number, b: number) => fmt(a) + ' עד ' + fmt(b);
+export const rng = (a: number, b: number) => I.t('{0} עד {1}', fmt(a), fmt(b));
 
 export const dur = (m: number) => {
   m = Math.round(m);
-  return m < 60 ? m + ' דק׳' : Math.floor(m / 60) + ':' + pad(m % 60) + ' ש׳';
+  return m < 60 ? I.t('{0} דק׳', m) : I.t('{0} ש׳', Math.floor(m / 60) + ':' + pad(m % 60));
 };
 
 export const todayISO = () => {

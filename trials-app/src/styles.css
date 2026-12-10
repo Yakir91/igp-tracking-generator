@@ -197,3 +197,9 @@ textarea{width:100%;min-height:90px;resize:vertical;font-family:var(--f-mono);fo
 .mapwrap .legend{bottom:10px}
 .mapwrap:has(.map-note:not([hidden])) .legend{display:none}
 details.box summary{cursor:pointer;font-weight:600;font-size:.85rem;color:var(--muted)}
+
+/* English and German read left to right: the timeline's track names move to the left of the chart */
+[dir=ltr] .gantt{grid-template-columns:230px minmax(0,1fr)}
+[dir=ltr] .g-labels{direction:ltr;order:-1;border-right:1px solid var(--line)}
+[dir=ltr] .g-scroll{border-right:0}
+[dir=ltr] .leaflet-popup-content{direction:ltr}

@@ -6,6 +6,7 @@ import type { Pt, TrialState } from '../engine/types';
 import { fromLL, toLL } from '../state/coords';
 import { store, TILE_URL } from '../state/store';
 import { useStore } from './common';
+import * as I from '../i18n';
 
 const icon = (html: string, cls = '', size: [number, number] | null = [0, 0]) => L.divIcon({ html, className: cls, iconSize: size || undefined });
 const ll = (st: TrialState, p: Pt) => L.latLng(toLL(st, p));
@@ -100,14 +101,14 @@ export function MapView() {
       }
       const sx = bb[0] + 20, sy = bb[1] + 20;
       add(L.polyline(lls(st, [[sx, sy], [sx + 100, sy]]), { color: '#111', weight: 4, interactive: false }));
-      add(L.marker(ll(st, [sx + 50, sy + 12]), { icon: icon('<span class="m-lbl">100 מ׳ · צפון למעלה</span>'), interactive: false }));
+      add(L.marker(ll(st, [sx + 50, sy + 12]), { icon: icon('<span class="m-lbl">' + I.t('100 מ׳ · צפון למעלה') + '</span>'), interactive: false }));
     }
     const FF = fieldsOf(st);
     FF.forEach((f, k) => {
       add(L.polygon(lls(st, f), { color: '#C4471D', weight: 2, fillColor: '#C4471D', fillOpacity: m.mode === 'schematic' ? 0.06 : 0.03, dashArray: '6 5', interactive: false }));
       if (FF.length > 1) {
         const bb = bboxOf(f);
-        add(L.marker(ll(st, [(bb[0] + bb[2]) / 2, bb[3] - 12]), { icon: icon(`<span class="m-lbl">שטח ${k + 1} · ${Math.round(polyArea(f) / 1000)} דונם</span>`), interactive: false }));
+        add(L.marker(ll(st, [(bb[0] + bb[2]) / 2, bb[3] - 12]), { icon: icon(`<span class="m-lbl">${I.t('שטח {0} · {1}', k + 1, I.area(polyArea(f)))}</span>`), interactive: false }));
       }
     });
     getPaths(st).forEach((PA, k, arr) => {
@@ -115,7 +116,7 @@ export function MapView() {
       add(L.polyline(p, { color: '#fff', weight: 9, opacity: 0.85, interactive: false }));
       add(L.polyline(p, { color: '#8a5a1f', weight: 5, dashArray: PA.auto ? '10 8' : undefined, interactive: false }));
       const mid = pathAt(PA.pts, Math.min(60, pathLen(PA.pts) * 0.1));
-      add(L.marker(ll(st, mid.p), { icon: icon(`<span class="m-lbl">שביל גישה${arr.length > 1 ? ' ' + (k + 1) : ''}${PA.auto ? ' (אוטומטי)' : ''}</span>`), interactive: false }));
+      add(L.marker(ll(st, mid.p), { icon: icon(`<span class="m-lbl">${I.t('שביל גישה')}${arr.length > 1 ? ' ' + (k + 1) : ''}${PA.auto ? I.t(' (אוטומטי)') : ''}</span>`), interactive: false }));
     });
     if ((dm === 'field' || dm === 'path') && dp.length) {
       const segs: [Pt, Pt][] = [];
@@ -124,7 +125,7 @@ export function MapView() {
         segs.push([dp[dp.length - 1], dp[0]]);
         add(L.polyline(lls(st, [dp[dp.length - 1], dp[0]]), { color: '#C4471D', weight: 2, dashArray: '4 6', interactive: false }));
       }
-      segs.forEach(([a, b]) => add(L.marker(ll(st, [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2]), { icon: icon(`<span class="m-lbl">${Math.round(dist(a, b))} מ׳</span>`), interactive: false })));
+      segs.forEach(([a, b]) => add(L.marker(ll(st, [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2]), { icon: icon(`<span class="m-lbl">${I.t('{0} מ׳', Math.round(dist(a, b)))}</span>`), interactive: false })));
       add(L.polyline(lls(st, dp), { color: dm === 'path' ? '#8a5a1f' : '#C4471D', weight: 3, interactive: false }));
       dp.forEach((p) => add(L.circleMarker(ll(st, p), { radius: 4, color: '#C4471D', interactive: false })));
     }
@@ -132,12 +133,12 @@ export function MapView() {
       tx.calibPts.forEach((p) => add(L.circleMarker(ll(st, p), { radius: 5, color: '#111', fillColor: '#fff', fillOpacity: 1, interactive: false })));
       if (tx.calibPts.length === 2) add(L.polyline(lls(st, tx.calibPts), { color: '#111', dashArray: '4 4', interactive: false }));
     }
-    add(L.marker(ll(st, m.base), { icon: icon('<span class="m-base">כינוס</span>'), interactive: false }));
+    add(L.marker(ll(st, m.base), { icon: icon('<span class="m-base">' + I.t('כינוס') + '</span>'), interactive: false }));
     if (st.ui.tab === 'field' && !dm && hasField(st)) {
       const vtx = (kind: 'field' | 'path', i: number, k: number, q: Pt) => {
         const mk = add(L.marker(ll(st, q), {
           draggable: true, icon: L.divIcon({ className: 'm-vtx' + (kind === 'path' ? ' path' : ''), iconSize: kind === 'path' ? [12, 12] : [14, 14] }),
-          title: kind === 'path' ? 'גררו כדי להזיז את השביל' : 'גררו כדי להזיז את פינת השטח',
+          title: kind === 'path' ? I.t('גררו כדי להזיז את השביל') : I.t('גררו כדי להזיז את פינת השטח'),
         }));
         mk.on('dragend', () => store.moveVertex(kind, i, k, p2(store.st, mk.getLatLng())));
       };
@@ -159,7 +160,7 @@ export function MapView() {
         if (store.tx.drawMode) store.mapClick(p2(store.st, (e as L.LeafletMouseEvent).latlng));
         else store.select(t.id, true);
       });
-      pl.bindTooltip('מסלול ' + t.no + ' · ' + t.lv.short, { sticky: true, direction: 'top' });
+      pl.bindTooltip(I.t('מסלול {0} · {1}', t.no, t.lv.short), { sticky: true, direction: 'top' });
       add(L.polyline(lls(st, g.tail), { color: col, weight: 2, dashArray: '3 4', opacity: op, interactive: false }));
       g.articles.forEach((a) => add(L.marker(ll(st, a.pt), { icon: icon('<span></span>', 'm-art', [9, 9]), interactive: false, opacity: op })));
       g.cross.forEach((c) => {
@@ -172,7 +173,7 @@ export function MapView() {
           (t.crossRoutes || []).forEach((r) => r && add(L.polyline(lls(st, r.path), { color: '#111', weight: 1.6, dashArray: '1 5', interactive: false })));
         }
       });
-      const fl = add(L.marker(ll(st, g.pts[0]), { icon: icon(`<div class="m-flag" style="color:${col}"><span>${t.no}</span></div>`), opacity: op, title: 'מסלול ' + t.no }));
+      const fl = add(L.marker(ll(st, g.pts[0]), { icon: icon(`<div class="m-flag" style="color:${col}"><span>${t.no}</span></div>`), opacity: op, title: I.t('מסלול {0}', t.no) }));
       fl.on('click', (e) => {
         if (store.tx.drawMode) store.mapClick(p2(store.st, (e as L.LeafletMouseEvent).latlng));
         else store.select(t.id, true);
@@ -182,10 +183,10 @@ export function MapView() {
   });
 
   const used = [...new Set(M.tracks.map((t) => t.level))];
-  const note = tx.note || (tx.tileFailed ? 'שרת המפה האמיתית לא זמין כרגע מהדפדפן הזה. בדקו את החיבור לאינטרנט, או עבדו עם תמונת אוויר או רשת סכמטית.' : null);
+  const note = tx.note || (tx.tileFailed ? I.t('שרת המפה האמיתית לא זמין כרגע מהדפדפן הזה. בדקו את החיבור לאינטרנט, או עבדו עם תמונת אוויר או רשת סכמטית.') : null);
   return (
     <div className="mapwrap">
-      <div id="map" ref={el} aria-label="מפת שטח הגישוש" />
+      <div id="map" ref={el} aria-label={I.t('מפת שטח הגישוש')} />
       <MapTools />
       <div className="map-note" hidden={!note} role="status">
         {note}
@@ -200,11 +201,11 @@ export function MapView() {
           ))}
           <span className="lv">
             <i style={{ background: '#111', height: 3 }} />
-            עקבה חוצה
+            {I.t('עקבה חוצה')}
           </span>
           <span className="lv">
             <i style={{ background: 'transparent', borderTop: '2px dotted #555', height: 0 }} />
-            נתיב הליכה
+            {I.t('נתיב הליכה')}
           </span>
         </div>
       )}
@@ -220,29 +221,29 @@ function MapTools() {
       {dm === 'field' && (
         <>
           <button className="btn pri" type="button" onClick={() => store.finishField()}>
-            סיים שטח{n > 2 ? ` · ${Math.round(polyArea(tx.drawPts) / 1000)} דונם` : ` (${n} נקודות)`}
+            {I.t('סיים שטח')}{n > 2 ? ' · ' + I.area(polyArea(tx.drawPts)) : I.t(' ({0} נקודות)', n)}
           </button>
-          {n > 0 && <button className="btn" type="button" onClick={() => store.undoPoint()}>בטל נקודה אחרונה</button>}
-          <button className="btn" type="button" onClick={() => store.cancelDraw()}>בטל</button>
+          {n > 0 && <button className="btn" type="button" onClick={() => store.undoPoint()}>{I.t('בטל נקודה אחרונה')}</button>}
+          <button className="btn" type="button" onClick={() => store.cancelDraw()}>{I.t('בטל')}</button>
         </>
       )}
       {dm === 'path' && (
         <>
-          <button className="btn pri" type="button" onClick={() => store.finishPath()}>סיים שביל ({n})</button>
-          {n > 0 && <button className="btn" type="button" onClick={() => store.undoPoint()}>בטל נקודה אחרונה</button>}
-          <button className="btn" type="button" onClick={() => store.cancelDraw()}>בטל</button>
+          <button className="btn pri" type="button" onClick={() => store.finishPath()}>{I.t('סיים שביל ({0})', n)}</button>
+          {n > 0 && <button className="btn" type="button" onClick={() => store.undoPoint()}>{I.t('בטל נקודה אחרונה')}</button>}
+          <button className="btn" type="button" onClick={() => store.cancelDraw()}>{I.t('בטל')}</button>
         </>
       )}
-      {dm === 'base' && <span className="btn">לחצו על נקודת הכינוס</span>}
-      {dm === 'calib' && <span className="btn">לחצו על שתי נקודות עם מרחק ידוע</span>}
+      {dm === 'base' && <span className="btn">{I.t('לחצו על נקודת הכינוס')}</span>}
+      {dm === 'calib' && <span className="btn">{I.t('לחצו על שתי נקודות עם מרחק ידוע')}</span>}
       {!dm && st.map.mode === 'satellite' && (
         <div className="seg">
-          <button type="button" aria-pressed={st.ui.layer !== 'street'} onClick={() => store.setLayer('sat')}>תצלום אוויר</button>
-          <button type="button" aria-pressed={st.ui.layer === 'street'} onClick={() => store.setLayer('street')}>מפה</button>
+          <button type="button" aria-pressed={st.ui.layer !== 'street'} onClick={() => store.setLayer('sat')}>{I.t('תצלום אוויר')}</button>
+          <button type="button" aria-pressed={st.ui.layer === 'street'} onClick={() => store.setLayer('street')}>{I.t('מפה')}</button>
         </div>
       )}
       {!dm && st.map.mode !== 'satellite' && tx.tilesOK && (
-        <button className="btn pri" type="button" onClick={() => store.setMode('satellite')}>עבור למפה אמיתית</button>
+        <button className="btn pri" type="button" onClick={() => store.setMode('satellite')}>{I.t('עבור למפה אמיתית')}</button>
       )}
     </div>
   );

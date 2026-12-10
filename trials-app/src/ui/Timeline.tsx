@@ -3,6 +3,8 @@ import { fmt, hmStr, resName, rng } from '../engine';
 import type { Actual, Track } from '../engine/types';
 import { store } from '../state/store';
 import { TimeInput, useStore } from './common';
+import * as I from '../i18n';
+import { tj } from './tj';
 
 /** Labels in a fixed column, bars scrolling sideways in their own column, so no bar hides under a label. */
 export function Timeline() {
@@ -27,7 +29,7 @@ export function Timeline() {
     return (
       <div className="gantt-wrap">
         <div className="gantt-head">
-          <h2>ציר זמן לפי מסלול</h2>
+          <h2>{I.t('ציר זמן לפי מסלול')}</h2>
         </div>
       </div>
     );
@@ -46,11 +48,11 @@ export function Timeline() {
   return (
     <div className="gantt-wrap">
       <div className="gantt-head">
-        <h2>ציר זמן לפי מסלול</h2>
+        <h2>{I.t('ציר זמן לפי מסלול')}</h2>
         <div className="row">
-          <span className="note">פס מלא: הנחת המסלול · קו דק: השהייה · מסגרת: עבודת הכלב · קו שחור: עקבה חוצה. לחצו על מסלול כדי לעדכן זמנים.</span>
-          <button className="btn sm" type="button" aria-label="הקטן ציר זמן" onClick={() => store.zoomTimeline(-1)}>−</button>
-          <button className="btn sm" type="button" aria-label="הגדל ציר זמן" onClick={() => store.zoomTimeline(1)}>+</button>
+          <span className="note">{I.t('פס מלא: הנחת המסלול · קו דק: השהייה · מסגרת: עבודת הכלב · קו שחור: עקבה חוצה. לחצו על מסלול כדי לעדכן זמנים.')}</span>
+          <button className="btn sm" type="button" aria-label={I.t('הקטן ציר זמן')} onClick={() => store.zoomTimeline(-1)}>−</button>
+          <button className="btn sm" type="button" aria-label={I.t('הגדל ציר זמן')} onClick={() => store.zoomTimeline(1)}>+</button>
         </div>
       </div>
       <div className="gantt" data-testid="gantt">
@@ -66,17 +68,17 @@ export function Timeline() {
               return (
                 <div key={t.id} className={'g-row' + (sel === t.id ? ' sel' : '')} onClick={() => store.select(t.id)}>
                   {grid}
-                  <span className={'bar lay' + (a.le != null ? ' done' : '')} style={{ left: x(t.layStart), width: Math.max(2, (t.layEnd - t.layStart) * z), background: c }} title={'הנחה ' + rng(t.layStart, t.layEnd)} />
-                  <span className="bar age" style={{ left: x(t.layEnd), width: Math.max(0, (t.start - t.layEnd) * z), background: c }} title={`השהייה ${Math.round(t.age)} דק׳ (מינימום ${t.aging})`} />
-                  <span className={'bar jud' + (a.je != null ? ' done' : '')} style={{ left: x(t.start), width: Math.max(2, (t.end - t.start) * z), background: `color-mix(in srgb,${c} 55%,transparent)` }} title={'עבודת הכלב ' + rng(t.start, t.end)} />
-                  {(t.crossT || []).map((cc, i) => <span key={i} className="xt" style={{ left: x(cc.e) }} title={'עקבה חוצה ' + rng(cc.s, cc.e)} />)}
+                  <span className={'bar lay' + (a.le != null ? ' done' : '')} style={{ left: x(t.layStart), width: Math.max(2, (t.layEnd - t.layStart) * z), background: c }} title={I.t('הנחה {0}', rng(t.layStart, t.layEnd))} />
+                  <span className="bar age" style={{ left: x(t.layEnd), width: Math.max(0, (t.start - t.layEnd) * z), background: c }} title={I.t('השהייה {0} דק׳ (מינימום {1})', Math.round(t.age), t.aging)} />
+                  <span className={'bar jud' + (a.je != null ? ' done' : '')} style={{ left: x(t.start), width: Math.max(2, (t.end - t.start) * z), background: `color-mix(in srgb,${c} 55%,transparent)` }} title={I.t('עבודת הכלב {0}', rng(t.start, t.end))} />
+                  {(t.crossT || []).map((cc, i) => <span key={i} className="xt" style={{ left: x(cc.e) }} title={I.t('עקבה חוצה {0}', rng(cc.s, cc.e))} />)}
                 </div>
               );
             })}
           </div>
         </div>
         <div className="g-labels">
-          <div className="g-axis g-lab">מסלול · רמה · נבחן</div>
+          <div className="g-axis g-lab">{I.t('מסלול · רמה · נבחן')}</div>
           {rows.map((t) => (
             <div key={t.id} className={'g-row g-lab' + (sel === t.id ? ' sel' : '')} onClick={() => store.select(t.id)}>
               <span className="lv">
@@ -94,7 +96,7 @@ export function Timeline() {
   );
 }
 
-const who = (t: Track) => (t.comp ? `${t.comp.handler} · ${t.comp.dog}` : t.group.noDraw ? '' : 'טרם הוגרל');
+const who = (t: Track) => (t.comp ? `${t.comp.handler} · ${t.comp.dog}` : t.group.noDraw ? '' : I.t('טרם הוגרל'));
 
 /** Planned times next to the recorded ones for the selected track, with "now" buttons and editable times. */
 function TrackControl() {
@@ -103,67 +105,67 @@ function TrackControl() {
   if (!t) return null;
   const a = t.act, id = t.id, pin = st.pins[id];
   const ct = (t.crossT || [])[0];
-  const w = t.comp ? `${t.comp.handler} עם ${t.comp.dog}` : t.group.noDraw ? '' : 'טרם הוגרל';
+  const w = t.comp ? I.t('{0} עם {1}', t.comp.handler, t.comp.dog) : t.group.noDraw ? '' : I.t('טרם הוגרל');
   const ageNow = a.le != null && st.live && isFinite(M.NOW) ? Math.round(M.NOW - a.le) : null;
   const cell = (k: keyof Actual, label: string) => (
     <div className="act">
       <span className="lbl">{label}</span>
       <TimeInput label={label} data-actual={k} value={a[k] != null ? hmStr(a[k]!) : ''} onCommit={(v) => store.setActual(id, k, v)} />
-      <button className="btn sm" type="button" onClick={() => store.mark(id, k)}>עכשיו</button>
-      {a[k] != null && <button className="btn sm ghost" type="button" aria-label="נקה" onClick={() => store.unmark(id, k)}>✕</button>}
+      <button className="btn sm" type="button" onClick={() => store.mark(id, k)}>{I.t('עכשיו')}</button>
+      {a[k] != null && <button className="btn sm ghost" type="button" aria-label={I.t('נקה')} onClick={() => store.unmark(id, k)}>✕</button>}
     </div>
   );
   return (
     <div className="ctrl" data-testid="ctrl">
       <div className="hd">
-        <b>מסלול {t.no} · {t.lv.short}{w ? ' · ' + w : ''}</b>
+        <b>{I.t('מסלול {0} · {1}', t.no, t.lv.short)}{w ? ' · ' + w : ''}</b>
         <div className="row">
           <span className="note">{resName(t)}</span>
-          <button className="btn sm" type="button" onClick={() => store.select(id)}>סגור</button>
+          <button className="btn sm" type="button" onClick={() => store.select(id)}>{I.t('סגור')}</button>
         </div>
       </div>
       <div className="tw">
         <table>
           <thead>
-            <tr><th>שלב</th><th>מתוכנן</th><th>בפועל</th></tr>
+            <tr><th>{I.t('שלב')}</th><th>{I.t('מתוכנן')}</th><th>{I.t('בפועל')}</th></tr>
           </thead>
           <tbody>
             <tr>
-              <td>הנחת המסלול</td>
+              <td>{I.t('הנחת המסלול')}</td>
               <td className="num">{rng(t.layStart, t.layEnd)}</td>
-              <td><div className="act">{cell('ls', 'התחלה')}{cell('le', 'סיום')}</div></td>
+              <td><div className="act">{cell('ls', I.t('התחלה'))}{cell('le', 'סיום')}</div></td>
             </tr>
             {t.lv.cross > 0 && (
               <tr>
-                <td>עקבה חוצה</td>
+                <td>{I.t('עקבה חוצה')}</td>
                 <td className="num">{ct ? rng(ct.s, ct.e) : '—'}</td>
-                <td>{cell('cs', 'הונחה')}</td>
+                <td>{cell('cs', I.t('הונחה'))}</td>
               </tr>
             )}
             <tr>
-              <td>יציאת הכלב</td>
+              <td>{I.t('יציאת הכלב')}</td>
               <td className="num">{fmt(t.start)}</td>
-              <td><div className="act">{cell('js', 'יצא')}{cell('je', 'סיים')}</div></td>
+              <td><div className="act">{cell('js', I.t('יצא'))}{cell('je', 'סיים')}</div></td>
             </tr>
           </tbody>
         </table>
       </div>
       <div className="row">
         <span className="lbl">
-          גיל המסלול ביציאה: <b className="mono">{Math.round(t.age)}</b> דק׳ (מינימום {t.aging}){ageNow != null ? ` · גיל עכשיו ${ageNow} דק׳` : ''}
+          {tj('גיל המסלול ביציאה: {0} דק׳ (מינימום {1})', <b className="mono">{Math.round(t.age)}</b>, t.aging)}{ageNow != null ? I.t(' · גיל עכשיו {0} דק׳', ageNow) : ''}
         </span>
       </div>
       <div className="act">
-        <span className="lbl">הכלב יעלה לא לפני</span>
-        <TimeInput label="הכלב יעלה לא לפני" data-pin={id} value={pin != null ? hmStr(pin) : ''} onCommit={(v) => store.setPin(id, v)} />
-        <button className="btn sm" type="button" onClick={() => store.pinShift(id, 5)}>+5 דק׳</button>
-        <button className="btn sm" type="button" onClick={() => store.pinShift(id, 15)}>+15 דק׳</button>
-        {pin != null && <button className="btn sm ghost" type="button" onClick={() => store.clearPin(id)}>בטל</button>}
+        <span className="lbl">{I.t('הכלב יעלה לא לפני')}</span>
+        <TimeInput label={I.t('הכלב יעלה לא לפני')} data-pin={id} value={pin != null ? hmStr(pin) : ''} onCommit={(v) => store.setPin(id, v)} />
+        <button className="btn sm" type="button" onClick={() => store.pinShift(id, 5)}>{I.t('+{0} דק׳', 5)}</button>
+        <button className="btn sm" type="button" onClick={() => store.pinShift(id, 15)}>{I.t('+{0} דק׳', 15)}</button>
+        {pin != null && <button className="btn sm ghost" type="button" onClick={() => store.clearPin(id)}>{I.t('בטל')}</button>}
       </div>
-      <p className="note">שעה שנרשמה בפועל נועלת את השלב, והלו״ז של כל השאר מתעדכן לפיה. "לא לפני" דוחה את הכלב הזה, ומי שאחריו זז בהתאם.</p>
-      {t.lv.cross > 0 && a.cs == null && a.js != null && <p className="warn">הכלב יצא לפני שנרשמה הנחת העקבה החוצה.</p>}
+      <p className="note">{I.t('שעה שנרשמה בפועל נועלת את השלב, והלו״ז של כל השאר מתעדכן לפיה. "לא לפני" דוחה את הכלב הזה, ומי שאחריו זז בהתאם.')}</p>
+      {t.lv.cross > 0 && a.cs == null && a.js != null && <p className="warn">{I.t('הכלב יצא לפני שנרשמה הנחת העקבה החוצה.')}</p>}
       {a.js != null && a.le != null && a.js - a.le < t.aging - 0.5 && (
-        <p className="warn">הכלב יצא כשהמסלול בן {Math.round(a.js - a.le)} דק׳, פחות מההשהייה המינימלית ({t.aging} דק׳).</p>
+        <p className="warn">{I.t('הכלב יצא כשהמסלול בן {0} דק׳, פחות מההשהייה המינימלית ({1} דק׳).', Math.round(a.js - a.le), t.aging)}</p>
       )}
     </div>
   );

@@ -6,6 +6,7 @@ import { dist } from '../engine/geometry';
 import type { AnyPayload } from '../engine/share';
 import type { Actual, LevelKey, MapMode, Model, Pt, Settings, TrialState } from '../engine/types';
 import { fromLL, toLL, type LatLng } from './coords';
+import * as I from '../i18n';
 
 export type DrawMode = null | 'field' | 'path' | 'base' | 'calib';
 
@@ -102,7 +103,7 @@ export class Store {
       return true;
     } catch (e) {
       console.error(e);
-      this.toast('הצבת המסלולים נכשלה. הנתונים נשמרו; נסו "צור מסלולים מחדש".');
+      this.toast(I.t('הצבת המסלולים נכשלה. הנתונים נשמרו; נסו "צור מסלולים מחדש".'));
       return false;
     }
   }
@@ -110,7 +111,7 @@ export class Store {
   regen(force = false) {
     this.save();
     if (this.st.live && !force) {
-      this.toast('במצב חי המסלולים לא מוצבים מחדש אוטומטית. לחצו "צור מסלולים מחדש" אם צריך.');
+      this.toast(I.t('במצב חי המסלולים לא מוצבים מחדש אוטומטית. לחצו "צור מסלולים מחדש" אם צריך.'));
       this.recompute();
       return;
     }
@@ -118,7 +119,7 @@ export class Store {
       this.recompute();
       return;
     }
-    this.tx.busy = 'מציב מסלולים בשטח…';
+    this.tx.busy = I.t('מציב מסלולים בשטח…');
     this.emit();
     setTimeout(() => {
       try {
@@ -194,7 +195,7 @@ export class Store {
     handler = handler.trim();
     dog = dog.trim();
     if (!handler && !dog) {
-      this.toast('הזינו שם מוביל או שם כלב.');
+      this.toast(I.t('הזינו שם מוביל או שם כלב.'));
       return false;
     }
     this.st.competitors.push({ id: uid(), handler, dog, level });
@@ -212,7 +213,7 @@ export class Store {
       n++;
     });
     this.regen();
-    this.toast(`נוספו ${n} נבחנים${bad ? `, ${bad} שורות לא זוהו (בדקו את שם הרמה)` : ''}.`);
+    this.toast(I.t('נוספו {0} נבחנים{1}.', n, bad ? I.t(', {0} שורות לא זוהו (בדקו את שם הרמה)', bad) : ''));
     return n;
   }
   deleteCompetitor(id: string) {
@@ -272,8 +273,8 @@ export class Store {
     m.fields = [];
     m.paths = [];
     m.base = [0, 0];
-    if (m.mode === 'satellite') this.toast('חפשו את המקום או לחצו "המיקום שלי", ואז "סמן שטח" ולחצו על פינות השטח שבחרתם.');
-    if (m.mode === 'image' && !m.image) this.toast('העלו תמונת אוויר של השטח בלשונית "שטח ומפה".');
+    if (m.mode === 'satellite') this.toast(I.t('חפשו את המקום או לחצו "המיקום שלי", ואז "סמן שטח" ולחצו על פינות השטח שבחרתם.'));
+    if (m.mode === 'image' && !m.image) this.toast(I.t('העלו תמונת אוויר של השטח בלשונית "שטח ומפה".'));
     return false;
   }
   setLayer(layer: 'sat' | 'street') {
@@ -315,14 +316,14 @@ export class Store {
       this.goTo([ll[0], ll[1]]);
       return;
     }
-    this.tx.searchRes = 'מחפש…';
+    this.tx.searchRes = I.t('מחפש…');
     this.emit();
     try {
       const r = await fetch('https://nominatim.openstreetmap.org/search?format=json&limit=6&accept-language=he&countrycodes=il&q=' + encodeURIComponent(q));
       const js = (await r.json()) as { lat: string; lon: string; display_name: string }[];
-      this.tx.searchRes = js.length ? js.map((x) => ({ label: x.display_name.split(',').slice(0, 3).join(','), ll: [+x.lat, +x.lon] as LatLng })) : 'לא נמצאו תוצאות.';
+      this.tx.searchRes = js.length ? js.map((x) => ({ label: x.display_name.split(',').slice(0, 3).join(','), ll: [+x.lat, +x.lon] as LatLng })) : I.t('לא נמצאו תוצאות.');
     } catch {
-      this.tx.searchRes = 'החיפוש לא זמין כרגע. הזינו קואורדינטות, למשל 31.84, 34.80.';
+      this.tx.searchRes = I.t('החיפוש לא זמין כרגע. הזינו קואורדינטות, למשל 31.84, 34.80.');
     }
     this.emit();
   }
@@ -330,10 +331,10 @@ export class Store {
     try {
       navigator.geolocation.getCurrentPosition(
         (pos) => this.goTo([pos.coords.latitude, pos.coords.longitude], 17),
-        () => this.toast('לא התקבל מיקום. אשרו גישה למיקום או חפשו את המקום.'),
+        () => this.toast(I.t('לא התקבל מיקום. אשרו גישה למיקום או חפשו את המקום.')),
       );
     } catch {
-      this.toast('המיקום לא זמין בדפדפן הזה.');
+      this.toast(I.t('המיקום לא זמין בדפדפן הזה.'));
     }
   }
 
@@ -416,8 +417,8 @@ export class Store {
     this.regen();
     if (added)
       this.toast(m.fields.length > 1
-        ? `נוסף שטח ${m.fields.length}. המסלולים מתחלקים בין השטחים לפי סדר הסימון.`
-        : 'המסלולים הוצבו לאורך שביל גישה אוטומטי. אם יש בשטח שביל אמיתי, סמנו אותו ב"סמן שביל גישה".');
+        ? I.t('נוסף שטח {0}. המסלולים מתחלקים בין השטחים לפי סדר הסימון.', m.fields.length)
+        : I.t('המסלולים הוצבו לאורך שביל גישה אוטומטי. אם יש בשטח שביל אמיתי, סמנו אותו ב"סמן שביל גישה".'));
   }
   finishPath() {
     ev('path_drawn');
@@ -428,7 +429,7 @@ export class Store {
       st.geo = {};
       st.trackNo = {};
       if (!hasField(st) || dist(m.base, tx.drawPts[0]) > 3000) m.base = [tx.drawPts[0][0], tx.drawPts[0][1]];
-      if (hasField(st) && pathField(st, tx.drawPts) < 0) this.toast('השביל לא נמצא ליד אף שטח מסומן.');
+      if (hasField(st) && pathField(st, tx.drawPts) < 0) this.toast(I.t('השביל לא נמצא ליד אף שטח מסומן.'));
     }
     tx.drawMode = null;
     tx.drawPts = [];
@@ -456,7 +457,7 @@ export class Store {
     this.clearLayoutResults();
     if (m.layouts) delete m.layouts[m.mode];
     this.commit();
-    this.toast('השטח נמחק. לחצו "סמן שטח" כדי לסמן שטח חדש.');
+    this.toast(I.t('השטח נמחק. לחצו "סמן שטח" כדי לסמן שטח חדש.'));
   }
   private clearLayoutResults() {
     this.st.geo = {};
@@ -483,7 +484,7 @@ export class Store {
         this.tx.mapKey++;
         this.tx.fitReq++;
         this.commit();
-        this.toast('התמונה נטענה. עכשיו כיילו קנה מידה: "כיול קנה מידה" ושתי נקודות עם מרחק ידוע.');
+        this.toast(I.t('התמונה נטענה. עכשיו כיילו קנה מידה: "כיול קנה מידה" ושתי נקודות עם מרחק ידוע.'));
       };
       im.src = url;
     };
@@ -507,7 +508,7 @@ export class Store {
     this.tx.mapKey++;
     this.tx.fitReq++;
     this.commit();
-    this.toast('קנה המידה עודכן. סמנו את השטח וצרו מסלולים.');
+    this.toast(I.t('קנה המידה עודכן. סמנו את השטח וצרו מסלולים.'));
   }
 
   // ---- groups / draws ----
@@ -632,10 +633,10 @@ export class Store {
       this.tx.mapKey++;
       this.tx.fitReq++;
       this.commit();
-      this.toast('הגיבוי נטען.');
+      this.toast(I.t('הגיבוי נטען.'));
       return true;
     } catch {
-      this.toast('הטקסט בתיבה אינו גיבוי תקין של המערכת.');
+      this.toast(I.t('הטקסט בתיבה אינו גיבוי תקין של המערכת.'));
       return false;
     }
   }
@@ -652,10 +653,10 @@ export class Store {
   async copy(text: string) {
     try {
       await navigator.clipboard.writeText(text);
-      this.toast('הועתק.');
+      this.toast(I.t('הועתק.'));
       return true;
     } catch {
-      this.toast('ההעתקה נחסמה. סמנו את הטקסט ידנית.');
+      this.toast(I.t('ההעתקה נחסמה. סמנו את הטקסט ידנית.'));
       return false;
     }
   }
@@ -663,11 +664,11 @@ export class Store {
     const s = this.st.settings;
     const ev = events(this.M);
     if (!full)
-      return `לו״ז יציאות, מבחן גישוש ${s.date}\n` + ev.filter((x) => x.kind === 'judge').map((x) => {
+      return I.t('לו״ז יציאות, מבחן גישוש {0}', s.date) + '\n' + ev.filter((x) => x.kind === 'judge').map((x) => {
         const t = this.M.tracks.find((y) => y.no === x.trackNo);
-        return `${fmt(x.t)}  ${LEVELS[x.level].short} · מסלול ${x.trackNo} · ${t ? compName(t) : ''}`;
+        return `${fmt(x.t)}  ${LEVELS[x.level].short} · ${I.t('מסלול {0}', x.trackNo ?? '')} · ${t ? compName(t) : ''}`;
       }).join('\n');
-    return `לו״ז מלא, מבחן גישוש ${s.date}\n` + ev.map((x) => `${fmt(x.t)}  ${LEVELS[x.level].short} · ${x.text} · ${x.who}`).join('\n');
+    return I.t('לו״ז מלא, מבחן גישוש {0}', s.date) + '\n' + ev.map((x) => `${fmt(x.t)}  ${LEVELS[x.level].short} · ${x.text} · ${x.who}`).join('\n');
   }
   cardsText() {
     ev('layer_cards_copied');
@@ -680,7 +681,7 @@ export class Store {
       this.tx.shareUrl = location.origin + location.pathname + (await packShare(this.st));
       this.emit();
     } catch {
-      this.toast('לא הצלחתי ליצור קישור בדפדפן הזה.');
+      this.toast(I.t('לא הצלחתי ליצור קישור בדפדפן הזה.'));
     }
   }
   async checkIncoming() {
@@ -690,7 +691,7 @@ export class Store {
       this.tx.incoming = await unpackShare(h);
     } catch {
       this.tx.incoming = null;
-      this.toast('קישור השיתוף פגום או נחתך באמצע. בקשו קישור חדש.');
+      this.toast(I.t('קישור השיתוף פגום או נחתך באמצע. בקשו קישור חדש.'));
       return;
     }
     this.emit();
@@ -709,7 +710,7 @@ export class Store {
       this.st = stateFromShare(this.tx.incoming);
     } catch (e) {
       console.error(e);
-      this.toast('לא הצלחתי לפתוח את המבחן המשותף. בקשו קישור חדש.');
+      this.toast(I.t('לא הצלחתי לפתוח את המבחן המשותף. בקשו קישור חדש.'));
       return;
     }
     this.tx.incoming = null;
@@ -717,7 +718,7 @@ export class Store {
     this.tx.mapKey++;
     this.tx.fitReq++;
     this.commit();
-    this.toast('המבחן המשותף נפתח ונשמר במכשיר הזה.');
+    this.toast(I.t('המבחן המשותף נפתח ונשמר במכשיר הזה.'));
   }
   rejectShare() {
     ev('shared_trial_declined');

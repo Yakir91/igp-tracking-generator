@@ -2,6 +2,7 @@ import { nearestOnPath } from './field';
 import { route, type Blocker } from './routing';
 import { shapeSegs } from './shapes';
 import type { Model, Pt, Track, TrialState } from './types';
+import * as I from '../i18n';
 
 /** Tracks (and cross tracks) that are already laid and not yet worked at time T. */
 function activeObstacles(st: TrialState, M: Model, T: number, skip: Track | null) {
@@ -51,7 +52,7 @@ export function computeRoutes(st: TrialState, M: Model) {
     const ao = activeObstacles(st, M, t.crossT![0].s, null);
     const ex = nearestOnPath(st, c.b);
     t.crossRoutes = [route(st, from, c.a, ao.obs, ao.tag), ex ? route(st, c.b, ex, ao.obs, ao.tag) : null];
-    t.crossFrom = cl[r] ? 'אחרי העקבה החוצה הקודמת' : 'מנקודת הכינוס';
+    t.crossFrom = cl[r] ? I.t('אחרי העקבה החוצה הקודמת') : I.t('מנקודת הכינוס');
     cl[r] = ex || c.b;
   }
 }

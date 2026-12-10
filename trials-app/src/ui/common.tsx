@@ -2,6 +2,7 @@ import { useEffect, useRef, useState, useSyncExternalStore, type KeyboardEvent, 
 import { LEVELS, LKEYS } from '../engine';
 import type { LevelKey } from '../engine/types';
 import { store } from '../state/store';
+import * as I from '../i18n';
 
 /** Re-render on every store change; returns the store. */
 export function useStore() {
@@ -24,7 +25,7 @@ export function LevelSelect({ value, onChange, label, id }: { value: LevelKey; o
     <select id={id} value={value} aria-label={label} onChange={(e) => onChange(e.target.value as LevelKey)}>
       {LKEYS.map((k) => (
         <option key={k} value={k}>
-          {LEVELS[k].short} · {LEVELS[k].heb}
+          {LEVELS[k].short} · {I.t(LEVELS[k].heb)}
         </option>
       ))}
     </select>
@@ -32,7 +33,7 @@ export function LevelSelect({ value, onChange, label, id }: { value: LevelKey; o
 }
 
 /** A button that needs a second click within 4 seconds, for deletes. */
-export function ArmButton({ label, armedLabel = 'לחצו שוב', onConfirm, className = 'btn sm ghost' }: { label: string; armedLabel?: string; onConfirm: () => void; className?: string }) {
+export function ArmButton({ label, armedLabel = I.t('לחצו שוב'), onConfirm, className = 'btn sm ghost' }: { label: string; armedLabel?: string; onConfirm: () => void; className?: string }) {
   const [armed, setArmed] = useState(false);
   useEffect(() => {
     if (!armed) return;

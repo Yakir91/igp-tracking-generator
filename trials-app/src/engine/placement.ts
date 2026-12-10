@@ -7,6 +7,7 @@ import { schedule } from './schedule';
 import { footprint, laneShape, shapeSegs, toWorld } from './shapes';
 import { rand, seeded, withRandom } from './util';
 import type { FitReport, LevelKey, Pt, Track, TrackGeo, TrialState } from './types';
+import * as I from '../i18n';
 
 /** Cost of a judging order: total trial length plus a quarter of the waiting beyond minimum aging. */
 function scheduleCost(st: TrialState, order: LevelKey[]) {
@@ -82,7 +83,7 @@ function generateBest(st: TrialState): GenResult {
     st.trackNo = prev.trackNo;
     st.lastGen = prev.lastGen;
     st.genSeed = prev.seed;
-    return { ok: true, message: 'הניסיון החדש הכניס פחות מסלולים, ולכן נשארה הפריסה הקודמת.' };
+    return { ok: true, message: I.t('הניסיון החדש הכניס פחות מסלולים, ולכן נשארה הפריסה הקודמת.') };
   }
   return r;
 }
@@ -104,7 +105,7 @@ function generateTries(st: TrialState): GenResult {
 
 function generateOnce(st: TrialState): GenResult {
   const s = st.settings;
-  if (!hasField(st)) return { ok: false, message: 'יש לסמן קודם את שטח המסלולים על המפה.' };
+  if (!hasField(st)) return { ok: false, message: I.t('יש לסמן קודם את שטח המסלולים על המפה.') };
   const F = st.map.fields;
   const FE = F.map((f) => (f && f.length > 2 ? edgesOf(f) : []));
   st.geo = {};
@@ -112,7 +113,7 @@ function generateOnce(st: TrialState): GenResult {
   st.actuals = {};
   if (s.autoOrder) optimizeOrder(st);
   const PS = getPaths(st);
-  if (!PS.length) return { ok: false, message: 'לא נמצא מקום לשביל גישה בשטח שסומן. סמנו שביל גישה ידנית.' };
+  if (!PS.length) return { ok: false, message: I.t('לא נמצא מקום לשביל גישה בשטח שסומן. סמנו שביל גישה ידנית.') };
   const M = buildModel(st);
   M.tracks.forEach((t) => (t.geo = null));
   schedule(st, M);
@@ -151,7 +152,7 @@ function generateOnce(st: TrialState): GenResult {
       .map((x) => x.sd);
     for (const sd of sides) slots.push({ P, PL, sd, back: slots.length % 2 === 1, fi: P.fi, field, fe: FE[P.fi], hg });
   }
-  if (!slots.length) return { ok: false, message: 'שביל הגישה לא נמצא לצד שטח המסלולים. סמנו שביל לאורך השטח.' };
+  if (!slots.length) return { ok: false, message: I.t('שביל הגישה לא נמצא לצד שטח המסלולים. סמנו שביל לאורך השטח.') };
   const obs: Obstacle[] = [];
   let fails = 0;
   const rayDepth = (p0: Pt, N: Pt, field: Pt[]) => {
@@ -275,7 +276,7 @@ function generateOnce(st: TrialState): GenResult {
     frontage: Math.round(slots.reduce((a, x) => a + x.PL, 0)), paths: PS.length, depth: dn ? Math.round(dsum / dn) : 0,
     area: Math.round(totalArea(st)), fields: fieldsOf(st).length,
   };
-  return { ok: true, message: fails ? fails + ' מסלולים לא נכנסו בשטח שסומן. הפירוט בלשונית "שטח ומפה".' : undefined };
+  return { ok: true, message: fails ? I.t('{0} מסלולים לא נכנסו בשטח שסומן. הפירוט בלשונית "שטח ומפה".', fails) : undefined };
 }
 
 /** Rough area, frontage and depth the entries need, from typical lane sizes. */
