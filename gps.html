@@ -87,6 +87,9 @@ h2{font-weight:700;font-size:20px;margin:14px 0 0}
 .draftbox>span:last-child{display:grid!important;grid-template-columns:1fr 1fr}
 
 /* map screens */
+/* exactly the visible screen, also when the browser's address bar slides away; nothing behind it scrolls */
+@supports (height:100dvh){.screen{height:100dvh}}
+body:has(#screen:not([hidden])){overflow:hidden;overscroll-behavior:none}
 /* one column exactly as wide as the screen: long words get cut with … instead of widening the page (which makes phones zoom out) */
 .screen{height:100%;display:grid;grid-template-columns:minmax(0,1fr);grid-template-rows:auto auto auto 1fr auto;background:var(--bg)}
 .shead{display:flex;align-items:center;gap:8px;padding-block:calc(6px + env(safe-area-inset-top,0px)) 6px;background:var(--paper)}
@@ -192,10 +195,10 @@ dialog label.chk input{width:24px;height:24px;min-height:0;accent-color:var(--fo
 .sum>div{background:var(--soft);border-radius:10px;padding:6px 8px;min-width:0}
 .sum dt{color:var(--muted);font-size:13px;line-height:1.25} .sum dd{margin:2px 0 0;font-weight:700;font-size:18px;font-variant-numeric:tabular-nums}
 /* the run summary sits over the lower part of the screen without blocking the map above it */
-#sumDlg:not(:modal){position:fixed;inset:auto 0 0 0;z-index:1500;max-height:min(58vh,520px);padding-top:8px;box-shadow:0 -8px 28px rgba(0,0,0,.28)}
+#sumDlg.panel{position:fixed;inset:auto 0 0 0;z-index:1500;max-height:min(58vh,520px);padding-top:8px;box-shadow:0 -8px 28px rgba(0,0,0,.28)}
 #sumDlg h3{font-size:19px;margin:0 0 8px}
 #sumDlg .dacts{margin-top:10px}
-@media (min-width:700px){#sumDlg:not(:modal){inset:auto 16px 16px auto;margin:0;width:400px;border-radius:20px}}
+@media (min-width:700px){#sumDlg.panel{inset:auto 16px 16px auto;margin:0;width:400px;border-radius:20px}}
 .toast{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(24px + env(safe-area-inset-bottom,0px));z-index:1000;background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:12px;font-weight:600;max-width:calc(100vw - 32px);box-shadow:var(--shadow)}
 body:has(#screen:not([hidden])) .toast{bottom:auto;top:calc(250px + env(safe-area-inset-top,0px))}
 @media (prefers-reduced-motion:no-preference){.toast{transition:opacity .2s}}
@@ -228,7 +231,7 @@ body:has(#screen:not([hidden])) .toast{bottom:auto;top:calc(250px + env(safe-are
 #sumDlg.folded .sumhead{margin:0}
 #sumDlg.folded>:not(.sumhead){display:none}
 #sumDlg.folded .sumhead button .ico{transform:rotate(180deg)}
-#sumDlg:not(:modal){max-height:min(50vh,480px)}
+#sumDlg.panel{max-height:min(50vh,480px)}
 </style>
 <script src="account.js"></script>
 </head>
@@ -1296,7 +1299,7 @@ function showSummary(rec){
   });
   $('sumTitleTxt').textContent=T('sumTitle')+' · '+T('sumFoldLine',rec.found.length,tr.arts.length);
   $('sumFold').setAttribute('aria-label',T('sumFoldBtn'));$('sumFold').setAttribute('aria-expanded',String(!$('sumDlg').classList.contains('folded')));
-  if(!$('sumDlg').open){$('sumDlg').classList.remove('folded');$('sumDlg').show();requestAnimationFrame(()=>frameUnderSum(rec))}
+  if(!$('sumDlg').open){$('sumDlg').classList.remove('folded');$('sumDlg').classList.add('panel');$('sumDlg').show();requestAnimationFrame(()=>frameUnderSum(rec))}
 }
 // fit the track and the dog's path into the part of the map above the summary panel
 function frameUnderSum(rec){
