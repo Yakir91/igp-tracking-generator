@@ -127,6 +127,10 @@ h2{font-weight:700;font-size:20px;margin:14px 0 0}
 .bottom #mainBtn{flex-basis:100%;order:9;min-height:58px;font-size:19px;font-weight:700}
 .bottom .tile{flex-direction:column;gap:4px;min-height:66px;padding:8px 4px;font-size:15px;background:var(--paper);color:var(--ink);border:1.5px solid var(--line)}
 .bottom .tile .ico{width:26px;height:26px}
+/* finished track: Share and Summary side by side, so the map keeps its room */
+.bottom.pair #mainBtn{flex-basis:0;order:0;min-height:52px;font-size:17px}
+.bottom.pair .tile{flex-direction:row;min-height:52px;font-size:16px;gap:8px}
+.bottom.pair .tile .ico{width:22px;height:22px}
 .tile.art .ico{color:var(--amber)} .tile.food .ico{color:var(--food)} .tile.notet .ico{color:var(--notec)}
 .tile.found .ico{color:var(--okc)} .tile.miss .ico{color:var(--signal)} .tile.shr .ico{color:var(--forest)}
 .note{font-size:14px;color:var(--muted);padding-block:8px 0;margin:0;background:var(--paper);display:flex;gap:8px;align-items:flex-start;line-height:1.4}
@@ -136,9 +140,9 @@ h2{font-weight:700;font-size:20px;margin:14px 0 0}
 .screen .note::before{float:inline-start;margin-inline-end:8px}
 .note::before{content:'';flex:none;width:18px;height:18px;margin-top:1px;background:currentColor;-webkit-mask:var(--info) center/contain no-repeat;mask:var(--info) center/contain no-repeat}
 :root{--info:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Ccircle cx='12' cy='12' r='10' fill='none' stroke='black' stroke-width='2'/%3E%3Cpath d='M12 11v6M12 7.5v.5' stroke='black' stroke-width='2.4' stroke-linecap='round'/%3E%3C/svg%3E")}
-.artres{display:grid;grid-template-columns:auto 1fr 1fr;gap:8px;align-items:center;margin-top:14px}
+.artres{display:grid;grid-template-columns:auto 1fr 1fr;gap:6px 8px;align-items:center;margin-top:10px}
 .artres b{padding-inline-end:4px}
-.artres button{min-height:46px;border-radius:var(--r-btn);border:1.5px solid var(--line);background:var(--paper);color:var(--ink);font-weight:600;font-size:16px}
+.artres button{min-height:40px;border-radius:var(--r-btn);border:1.5px solid var(--line);background:var(--paper);color:var(--ink);font-weight:600;font-size:16px}
 .artres button.on.f{background:var(--okc);border-color:var(--okc);color:#fff}
 .artres button.on.m{background:var(--signal);border-color:var(--signal);color:#fff}
 
@@ -184,8 +188,14 @@ dialog label.chk input{width:24px;height:24px;min-height:0;accent-color:var(--fo
 .chkrow>span{grid-column:1/-1;font-weight:600}
 .small{font-size:14px;color:var(--muted);margin:-6px 0 0}
 .dacts{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:10px;margin-top:18px}
-.sum{display:grid;grid-template-columns:1fr auto;gap:8px 14px;margin:0}
-.sum dt{color:var(--muted)} .sum dd{margin:0;font-weight:700;font-variant-numeric:tabular-nums;text-align:end}
+.sum{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin:0}
+.sum>div{background:var(--soft);border-radius:10px;padding:6px 8px;min-width:0}
+.sum dt{color:var(--muted);font-size:13px;line-height:1.25} .sum dd{margin:2px 0 0;font-weight:700;font-size:18px;font-variant-numeric:tabular-nums}
+/* the run summary sits over the lower part of the screen without blocking the map above it */
+#sumDlg:not(:modal){position:fixed;inset:auto 0 0 0;z-index:1500;max-height:min(58vh,520px);padding-top:8px;box-shadow:0 -8px 28px rgba(0,0,0,.28)}
+#sumDlg h3{font-size:19px;margin:0 0 8px}
+#sumDlg .dacts{margin-top:10px}
+@media (min-width:700px){#sumDlg:not(:modal){inset:auto 16px 16px auto;margin:0;width:400px;border-radius:20px}}
 .toast{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(24px + env(safe-area-inset-bottom,0px));z-index:1000;background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:12px;font-weight:600;max-width:calc(100vw - 32px);box-shadow:var(--shadow)}
 body:has(#screen:not([hidden])) .toast{bottom:auto;top:calc(250px + env(safe-area-inset-top,0px))}
 @media (prefers-reduced-motion:no-preference){.toast{transition:opacity .2s}}
@@ -856,10 +866,11 @@ function casedLine(pts,color,dashed){
   });
   drawn.push(obj);return obj;
 }
-function fitTo(pts){
+function fitTo(pts,under){
   if(!pts.length)return;
   let a=[Infinity,Infinity],b=[-Infinity,-Infinity];pts.forEach(p=>{a=[Math.min(a[0],p[1]),Math.min(a[1],p[0])];b=[Math.max(b[0],p[1]),Math.max(b[1],p[0])]});
-  map.fitBounds([a,b],{padding:50,duration:0,bearing:map.getBearing(),maxZoom:19});
+  // under: how much of the map's bottom is covered (the summary panel), so the track fits in what stays visible
+  map.fitBounds([a,b],{padding:{top:60,left:40,right:40,bottom:40+(under||0)},duration:under!=null?300:0,bearing:map.getBearing(),maxZoom:19});
 }
 function accCircle(ll,r){
   const c=[],k=Math.cos(rad(ll[0]))*111320;
@@ -929,7 +940,7 @@ function banner(text,kind,note,ic){const b=$('banner');b.hidden=!text;b.classNam
 const stepV=n=>`${n}<span class="u">${T('stepsU')}</span>`;
 function setStats(items){$('stats').innerHTML=items.map(([k,v,c,sub])=>`<div class="stat"><div class="k">${k}</div><div class="v ${c||''}">${v}${sub!=null?`<small>${sub}</small>`:''}</div></div>`).join('')}
 function openScreen(title){
-  $('noteChip').hidden=true;$('foodBtn').hidden=true;$('missBtn').hidden=true;$('ptNoteBtn').hidden=true;$('screen').querySelector('.bottom').classList.remove('three');
+  $('noteChip').hidden=true;$('foodBtn').hidden=true;$('missBtn').hidden=true;$('ptNoteBtn').hidden=true;$('screen').querySelector('.bottom').classList.remove('pair');if($('sumDlg').open)$('sumDlg').close();$('screen').querySelector('.bottom').classList.remove('three');
   freeRot=false;
   $('home').hidden=true;$('screen').hidden=false;$('sTitle').textContent=title;
   ensureMap();clearInterval(tick);
@@ -1243,7 +1254,7 @@ async function followMain(){
 function showSummary(rec){
   rec.missed=rec.missed||[];
   const rows=[[T('sumAge'),fmtT(rec.age)],[T('sumTime'),fmtT(rec.end-rec.start)],[T('sumFound'),T('sumOf',rec.found.length,tr.arts.length)],...(rec.missed.length?[[T('sumMissed'),rec.missed.length]]:[]),[T('sumMax'),T('m',rec.maxDev)],[T('sumOn'),rec.onPct+'%'],[T('sumProg'),rec.prog+'%']];
-  $('sumList').innerHTML='';rows.forEach(([k,v])=>{const dt=document.createElement('dt'),dd=document.createElement('dd');dt.textContent=k;dd.textContent=v;$('sumList').append(dt,dd)});
+  $('sumList').innerHTML='';rows.forEach(([k,v])=>{const w=document.createElement('div'),dt=document.createElement('dt'),dd=document.createElement('dd');dt.textContent=k;dd.textContent=v;w.append(dt,dd);$('sumList').append(w)});
   // set each article found or not found, also the ones the dog skipped or never indicated
   const box=$('artRes');box.innerHTML='';
   tr.arts.forEach((a,k)=>{
@@ -1252,7 +1263,12 @@ function showSummary(rec){
     [['f',T('resFound')],['m',T('resMissed')]].forEach(([c,txt])=>{const b=document.createElement('button');b.type='button';b.className=c+(st===c?' on':'');b.textContent=txt;
       b.onclick=()=>{ev('result_edited',{to:st===c?'unmarked':c==='f'?'found':'missed'});rec.found=rec.found.filter(x=>x!==k);rec.missed=rec.missed.filter(x=>x!==k);if(st!==c)(c==='f'?rec.found:rec.missed).push(k);saveRun(rec);showSummary(rec)};box.append(b)});
   });
-  if(!$('sumDlg').open)$('sumDlg').showModal();
+  if(!$('sumDlg').open){$('sumDlg').show();requestAnimationFrame(()=>frameUnderSum(rec))}
+}
+// fit the track and the dog's path into the part of the map above the summary panel
+function frameUnderSum(rec){
+  const m=document.querySelector('.mapwrap').getBoundingClientRect(),s=$('sumDlg').getBoundingClientRect();
+  fitTo(tr.pts.concat(rec.path||[]),Math.max(0,m.bottom-s.top));
 }
 // write the edited result back into the saved track and redraw the finished view
 function saveRun(rec){
@@ -1265,6 +1281,7 @@ function renderView(){
   setStats([[T('sAge'),fmtT(r.age)],[T('sRun'),fmtT(r.end-r.start)],[T('sumOn'),r.onPct+'%'],[T('sFound'),`${r.found.length}/${tr.arts.length}`]]);
   setBtn($('mainBtn'),'check',T('showSum'),'btn');$('mainBtn').disabled=false;
   setBtn($('sideBtn'),'share',T('share'),'btn tile shr');$('sideBtn').hidden=false;$('sideBtn').disabled=false;
+  $('screen').querySelector('.bottom').classList.add('pair');
   $('hintLine').textContent=T('doneHint');banner('');syncRotBtn();
 }
 // "article found" marks the closest unfound article along the track (or the next one in order)
@@ -1278,7 +1295,7 @@ $('missBtn').onclick=()=>{
   const prog=(lastProg||0)+cfg.lead,left=tr.arts.map((a,k)=>({k,d:Math.abs(a.cum-prog)})).filter(x=>!run.found.includes(x.k)&&!(run.missed||[]).includes(x.k)).sort((a,b)=>a.d-b.d);
   if(left.length)setArt(left[0].k,'missed');
 };
-$('sumClose').onclick=()=>$('sumDlg').close();
+$('sumClose').onclick=()=>{$('sumDlg').close();if(viewRun)fitTo(tr.pts.concat(viewRun.path||[]),0)};
 $('mainBtn').onclick=()=>{if(mode==='lay')layMain();else if(mode==='view')showSummary(viewRun);else if(mode==='preview'){startCompass();stopGps();startFollow(tr.id)}else followMain()};
 $('sideBtn').onclick=()=>{if(mode==='lay')layMark();else if(mode==='view'||mode==='preview')shareTrack(tr);else followSide()};
 
