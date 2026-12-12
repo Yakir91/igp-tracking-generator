@@ -199,6 +199,36 @@ dialog label.chk input{width:24px;height:24px;min-height:0;accent-color:var(--fo
 .toast{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(24px + env(safe-area-inset-bottom,0px));z-index:1000;background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:12px;font-weight:600;max-width:calc(100vw - 32px);box-shadow:var(--shadow)}
 body:has(#screen:not([hidden])) .toast{bottom:auto;top:calc(250px + env(safe-area-inset-top,0px))}
 @media (prefers-reduced-motion:no-preference){.toast{transition:opacity .2s}}
+
+/* ---- map screens: everything around the map kept as small as it can be while staying easy to tap ---- */
+.shead{padding-block:calc(2px + env(safe-area-inset-top,0px)) 2px}
+.shead .iconbtn{min-height:40px;font-size:15px}
+.shead .ttl{font-size:16px}
+.stat{padding:3px 4px 4px}
+.stat .k{font-size:12px;line-height:1.2}
+.stat .v{font-size:18px;line-height:1.15}
+.stat .v small{font-size:11px;line-height:1.1}
+.stat .v .u{font-size:11px}
+.mapbtns{padding-block:4px}
+.mapbtns button{min-height:32px;font-size:13px;border-radius:8px}
+.mapbtns button .ico{width:16px;height:16px}
+.screen .note{-webkit-line-clamp:1;font-size:13px;padding-block:4px 0}
+.bottom{gap:6px;padding-block:6px calc(8px + env(safe-area-inset-bottom,0px))}
+.bottom .tile{flex-direction:row;gap:6px;min-height:44px;padding:4px 6px;font-size:14px}
+.bottom .tile .ico{width:20px;height:20px}
+.bottom #mainBtn{min-height:48px;font-size:17px}
+.bottom.pair #mainBtn,.bottom.pair .tile{min-height:46px}
+.bottom.pair .tile{flex:0 0 auto;padding-inline:14px}
+.bottom.pair #mainBtn{flex:1 1 0;white-space:nowrap}
+/* the summary panel folds down to its title line */
+#sumDlg .sumhead{display:flex;align-items:center;gap:8px;margin:0 0 8px}
+#sumDlg .sumhead h3{margin:0;flex:1;min-width:0}
+#sumDlg .sumhead button{min-height:36px;min-width:44px;border:1.5px solid var(--line);background:var(--paper);color:var(--ink);border-radius:10px;display:grid;place-items:center;cursor:pointer}
+#sumDlg .sumhead button .ico{width:20px;height:20px;transition:transform .15s}
+#sumDlg.folded .sumhead{margin:0}
+#sumDlg.folded>:not(.sumhead){display:none}
+#sumDlg.folded .sumhead button .ico{transform:rotate(180deg)}
+#sumDlg:not(:modal){max-height:min(50vh,480px)}
 </style>
 <script src="account.js"></script>
 </head>
@@ -304,7 +334,7 @@ body:has(#screen:not([hidden])) .toast{bottom:auto;top:calc(250px + env(safe-are
   </form>
 </dialog>
 <dialog id="sumDlg">
-  <h3 data-i18n="sumTitle"></h3>
+  <div class="sumhead"><h3 id="sumTitleTxt"></h3><button type="button" id="sumFold"><span data-icon="chevdown"></span></button></div>
   <dl class="sum" id="sumList"></dl>
   <div class="artres" id="artRes"></div>
   <div class="dacts"><button class="btn" id="sumClose" data-i18n="close"></button></div>
@@ -403,7 +433,7 @@ he:{
   nearArt:k=>`חפץ ${k} לפניך, כ-${'{m}'} מ'`,
   foundMsg:k=>`חפץ ${k} נמצא`,unfoundMsg:k=>`הסימון של חפץ ${k} בוטל`,allFound:'כל החפצים נמצאו',
   stopAsk:'לסיים את הגישוש?',stopYes:'סיים',
-  sumTitle:'סיכום הגישוש',sumAge:'גיל המסלול בהתחלה',sumTime:'זמן גישוש',sumFound:'חפצים שנמצאו',sumOf:(f,n)=>`${f} מתוך ${n}`,
+  sumTitle:'סיכום הגישוש',sumFoldLine:(f,n)=>`${f}/${n} נמצאו`,sumFoldBtn:'קיפול או פתיחה של הסיכום',sumAge:'גיל המסלול בהתחלה',sumTime:'זמן גישוש',sumFound:'חפצים שנמצאו',sumOf:(f,n)=>`${f} מתוך ${n}`,
   sumMax:'הסטייה הגדולה ביותר',sumOn:'זמן על המסלול',sumProg:'התקדמות לאורך המסלול',close:'סגור',
   center:'עקוב',layerSat:'לוויין',layerMap:'מפה',m:v=>`${v} מ'`,
   fromGen:'הנחה לפי מסלול מהמחולל',planDefault:'מסלול מתוכנן',
@@ -475,7 +505,7 @@ en:{
   nearArt:k=>`Article ${k} ahead, about ${'{m}'} m`,
   foundMsg:k=>`Article ${k} found`,unfoundMsg:k=>`Article ${k} unmarked`,allFound:'All articles found',
   stopAsk:'Finish this tracking run?',stopYes:'Finish',
-  sumTitle:'Tracking summary',sumAge:'Track age at start',sumTime:'Tracking time',sumFound:'Articles found',sumOf:(f,n)=>`${f} of ${n}`,
+  sumTitle:'Tracking summary',sumFoldLine:(f,n)=>`${f}/${n} found`,sumFoldBtn:'Fold or open the summary',sumAge:'Track age at start',sumTime:'Tracking time',sumFound:'Articles found',sumOf:(f,n)=>`${f} of ${n}`,
   sumMax:'Largest deviation',sumOn:'Time on the track',sumProg:'Progress along the track',close:'Close',
   center:'Follow',layerSat:'Satellite',layerMap:'Map',m:v=>`${v} m`,
   fromGen:'Lay a track from the generator',planDefault:'Planned track',
@@ -547,7 +577,7 @@ de:{
   nearArt:k=>`Gegenstand ${k} voraus, ca. ${'{m}'} m`,
   foundMsg:k=>`Gegenstand ${k} gefunden`,unfoundMsg:k=>`Markierung von Gegenstand ${k} entfernt`,allFound:'Alle Gegenstände gefunden',
   stopAsk:'Diesen Durchgang beenden?',stopYes:'Beenden',
-  sumTitle:'Zusammenfassung',sumAge:'Liegezeit beim Start',sumTime:'Ausarbeitungszeit',sumFound:'Gefundene Gegenstände',sumOf:(f,n)=>`${f} von ${n}`,
+  sumTitle:'Zusammenfassung',sumFoldLine:(f,n)=>`${f}/${n} gefunden`,sumFoldBtn:'Zusammenfassung ein- oder ausklappen',sumAge:'Liegezeit beim Start',sumTime:'Ausarbeitungszeit',sumFound:'Gefundene Gegenstände',sumOf:(f,n)=>`${f} von ${n}`,
   sumMax:'Größte Abweichung',sumOn:'Zeit auf der Fährte',sumProg:'Fortschritt entlang der Fährte',close:'Schließen',
   center:'Folgen',layerSat:'Satellit',layerMap:'Karte',m:v=>`${v} m`,
   fromGen:'Fährte aus dem Generator legen',planDefault:'Geplante Fährte',
@@ -811,6 +841,7 @@ const IC={
   gear:'<circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/>',
   back:'<path d="M15 5l-7 7 7 7" stroke-width="2.4"/>',
   chev:'<path d="M10 6l6 6-6 6" stroke-width="2.4"/>',
+  chevdown:'<path d="M6 9l6 6 6-6" stroke-width="2.4"/>',
   plan:'<path d="M4 20V9h7V4h9" stroke-dasharray="3 2.4"/><circle cx="4" cy="20" r="1.8" fill="currentColor" stroke="none"/><path d="M20 4l-3-2.2v4.4z" fill="currentColor"/>',
   locate:'<circle cx="12" cy="12" r="4"/><path d="M12 2v4M12 18v4M2 12h4M18 12h4"/>',
   compass:'<circle cx="12" cy="12" r="9.5"/><path d="M12 5l3 7h-6z" fill="currentColor" stroke="none"/><path d="M12 19l-3-7h6z"/>',
@@ -1263,7 +1294,9 @@ function showSummary(rec){
     [['f',T('resFound')],['m',T('resMissed')]].forEach(([c,txt])=>{const b=document.createElement('button');b.type='button';b.className=c+(st===c?' on':'');b.textContent=txt;
       b.onclick=()=>{ev('result_edited',{to:st===c?'unmarked':c==='f'?'found':'missed'});rec.found=rec.found.filter(x=>x!==k);rec.missed=rec.missed.filter(x=>x!==k);if(st!==c)(c==='f'?rec.found:rec.missed).push(k);saveRun(rec);showSummary(rec)};box.append(b)});
   });
-  if(!$('sumDlg').open){$('sumDlg').show();requestAnimationFrame(()=>frameUnderSum(rec))}
+  $('sumTitleTxt').textContent=T('sumTitle')+' · '+T('sumFoldLine',rec.found.length,tr.arts.length);
+  $('sumFold').setAttribute('aria-label',T('sumFoldBtn'));$('sumFold').setAttribute('aria-expanded',String(!$('sumDlg').classList.contains('folded')));
+  if(!$('sumDlg').open){$('sumDlg').classList.remove('folded');$('sumDlg').show();requestAnimationFrame(()=>frameUnderSum(rec))}
 }
 // fit the track and the dog's path into the part of the map above the summary panel
 function frameUnderSum(rec){
@@ -1295,6 +1328,7 @@ $('missBtn').onclick=()=>{
   const prog=(lastProg||0)+cfg.lead,left=tr.arts.map((a,k)=>({k,d:Math.abs(a.cum-prog)})).filter(x=>!run.found.includes(x.k)&&!(run.missed||[]).includes(x.k)).sort((a,b)=>a.d-b.d);
   if(left.length)setArt(left[0].k,'missed');
 };
+$('sumFold').onclick=()=>{const d=$('sumDlg');d.classList.toggle('folded');$('sumFold').setAttribute('aria-expanded',String(!d.classList.contains('folded')));if(viewRun)requestAnimationFrame(()=>frameUnderSum(viewRun))};
 $('sumClose').onclick=()=>{$('sumDlg').close();if(viewRun)fitTo(tr.pts.concat(viewRun.path||[]),0)};
 $('mainBtn').onclick=()=>{if(mode==='lay')layMain();else if(mode==='view')showSummary(viewRun);else if(mode==='preview'){startCompass();stopGps();startFollow(tr.id)}else followMain()};
 $('sideBtn').onclick=()=>{if(mode==='lay')layMark();else if(mode==='view'||mode==='preview')shareTrack(tr);else followSide()};
