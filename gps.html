@@ -87,10 +87,13 @@ h2{font-weight:700;font-size:20px;margin:14px 0 0}
 .draftbox>span:last-child{display:grid!important;grid-template-columns:1fr 1fr}
 
 /* map screens */
-.screen{height:100%;display:grid;grid-template-rows:auto auto 1fr auto;background:var(--bg)}
+/* one column exactly as wide as the screen: long words get cut with … instead of widening the page (which makes phones zoom out) */
+.screen{height:100%;display:grid;grid-template-columns:minmax(0,1fr);grid-template-rows:auto auto auto 1fr auto;background:var(--bg)}
 .shead{display:flex;align-items:center;gap:8px;padding-block:calc(6px + env(safe-area-inset-top,0px)) 6px;background:var(--paper)}
 .shead .ttl{font-weight:700;font-size:18px;flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;text-align:center}
-.shead .iconbtn{border-color:transparent;padding-inline:8px}
+.shead .iconbtn{border-color:transparent;padding-inline:8px;flex:none}
+/* very narrow screens (a folded phone): the header buttons keep only their icons, the numbers get a little smaller */
+@media (max-width:380px){.shead .iconbtn span:last-child{display:none}.stat .v{font-size:19px}.stat .k{font-size:12px}.mapbtns{gap:4px}.mapbtns button{font-size:13px;gap:4px;padding:4px 3px}.mapbtns button .ico{width:16px;height:16px}}
 /* the stats strip reads like an instrument: small label, big steady number */
 .stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));background:var(--paper);border-block:1px solid var(--line)}
 .stat{padding:6px 6px 8px;text-align:center;min-width:0}
@@ -103,19 +106,21 @@ h2{font-weight:700;font-size:20px;margin:14px 0 0}
 .mapwrap{position:relative;min-height:0}
 .map{position:absolute;inset:0}
 /* the guidance panel: what comes next, with an icon and a big number */
-.banner{position:absolute;top:10px;inset-inline:10px;z-index:500;display:flex;align-items:center;gap:12px;background:#2B3A31;color:#fff;border-radius:var(--r-tile);padding:10px 14px;font-weight:600;font-size:18px;line-height:1.3;box-shadow:0 6px 18px rgba(0,0,0,.25)}
+.banner{position:absolute;top:8px;inset-inline:8px;z-index:500;display:flex;align-items:center;gap:10px;background:#2B3A31;color:#fff;border-radius:12px;padding:6px 10px;font-weight:600;font-size:16px;line-height:1.25;box-shadow:0 4px 12px rgba(0,0,0,.25)}
 .banner.ok{background:var(--forest)}
 .banner.bad{background:var(--signal)}
-.banner .bi{width:44px;height:44px;flex:none;border-radius:10px;background:rgba(255,255,255,.14);display:grid;place-items:center}
-.banner .bi .ico{width:30px;height:30px}
+.banner .bi{width:34px;height:34px;flex:none;border-radius:8px;background:rgba(255,255,255,.14);display:grid;place-items:center}
+.banner .bi .ico{width:24px;height:24px}
 .banner .bt{min-width:0;flex:1}
-.banner .bt .n{font-size:26px;font-weight:700;font-variant-numeric:tabular-nums;padding-inline:2px}
-.banner .note{display:block;margin-top:6px;font-weight:600;font-size:16px;color:#3D2A03;background:#FBE7B5;border-radius:8px;padding:4px 10px}
-.notechip{position:absolute;bottom:14px;inset-inline-start:12px;z-index:500;display:inline-flex;align-items:center;gap:8px;border:0;background:#FBE7B5;color:#3D2A03;border-radius:999px;padding:10px 16px;font-weight:700;font-size:16px;box-shadow:var(--shadow);cursor:pointer}
-.mapbtns{position:absolute;bottom:14px;inset-inline-end:12px;z-index:500;display:flex;flex-direction:column;gap:8px}
-.mapbtns button{display:flex;align-items:center;gap:6px;min-height:44px;border:0;background:var(--paper);color:var(--ink);border-radius:999px;padding:6px 14px 6px 12px;font-weight:600;font-size:15px;cursor:pointer;box-shadow:var(--shadow)}
-.mapbtns button .ico{width:20px;height:20px}
-.mapbtns button[aria-pressed="true"]{background:var(--forest);color:#fff}
+.banner .bt .n{font-size:21px;font-weight:700;font-variant-numeric:tabular-nums;padding-inline:2px}
+.banner .note{display:block;margin-top:4px;font-weight:600;font-size:14px;color:#3D2A03;background:#FBE7B5;border-radius:8px;padding:4px 10px}
+.notechip{position:absolute;bottom:10px;inset-inline-start:10px;z-index:500;display:inline-flex;align-items:center;gap:6px;border:0;background:#FBE7B5;color:#3D2A03;border-radius:999px;padding:6px 12px;font-weight:700;font-size:14px;box-shadow:var(--shadow);cursor:pointer}
+.notechip .ico{width:18px;height:18px}
+.mapbtns{display:grid;grid-template-columns:minmax(0,1.45fr) minmax(0,1fr) minmax(0,1fr);gap:6px;padding-block:6px;background:var(--paper);border-bottom:1px solid var(--line)}
+.mapbtns button{display:flex;align-items:center;justify-content:center;gap:6px;min-height:40px;min-width:0;border:1.5px solid var(--line);background:var(--paper);color:var(--ink);border-radius:10px;padding:4px 6px;font-weight:600;font-size:14px;line-height:1.15;cursor:pointer}
+.mapbtns button span{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.mapbtns button .ico{width:18px;height:18px}
+.mapbtns button[aria-pressed="true"]{background:var(--forest);border-color:var(--forest);color:#fff}
 /* bottom: the secondary actions as tiles, the main action full width under them */
 .bottom{display:flex;flex-wrap:wrap;gap:8px;padding-block:10px calc(12px + env(safe-area-inset-bottom,0px));background:var(--paper);border-top:1px solid var(--line)}
 .bottom .btn{flex:1 1 0;min-width:0}
@@ -126,6 +131,9 @@ h2{font-weight:700;font-size:20px;margin:14px 0 0}
 .tile.found .ico{color:var(--okc)} .tile.miss .ico{color:var(--signal)} .tile.shr .ico{color:var(--forest)}
 .note{font-size:14px;color:var(--muted);padding-block:8px 0;margin:0;background:var(--paper);display:flex;gap:8px;align-items:flex-start;line-height:1.4}
 .note:empty{display:none}
+.screen .note{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;cursor:pointer}
+.screen .note.open{display:flex;-webkit-line-clamp:unset}
+.screen .note::before{float:inline-start;margin-inline-end:8px}
 .note::before{content:'';flex:none;width:18px;height:18px;margin-top:1px;background:currentColor;-webkit-mask:var(--info) center/contain no-repeat;mask:var(--info) center/contain no-repeat}
 :root{--info:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Ccircle cx='12' cy='12' r='10' fill='none' stroke='black' stroke-width='2'/%3E%3Cpath d='M12 11v6M12 7.5v.5' stroke='black' stroke-width='2.4' stroke-linecap='round'/%3E%3C/svg%3E")}
 .artres{display:grid;grid-template-columns:auto 1fr 1fr;gap:8px;align-items:center;margin-top:14px}
@@ -179,7 +187,7 @@ dialog label.chk input{width:24px;height:24px;min-height:0;accent-color:var(--fo
 .sum{display:grid;grid-template-columns:1fr auto;gap:8px 14px;margin:0}
 .sum dt{color:var(--muted)} .sum dd{margin:0;font-weight:700;font-variant-numeric:tabular-nums;text-align:end}
 .toast{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(24px + env(safe-area-inset-bottom,0px));z-index:1000;background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:12px;font-weight:600;max-width:calc(100vw - 32px);box-shadow:var(--shadow)}
-body:has(#screen:not([hidden])) .toast{bottom:auto;top:calc(215px + env(safe-area-inset-top,0px))}
+body:has(#screen:not([hidden])) .toast{bottom:auto;top:calc(250px + env(safe-area-inset-top,0px))}
 @media (prefers-reduced-motion:no-preference){.toast{transition:opacity .2s}}
 </style>
 <script src="account.js"></script>
@@ -234,15 +242,15 @@ body:has(#screen:not([hidden])) .toast{bottom:auto;top:calc(215px + env(safe-are
     <button class="iconbtn" id="setBtn"><span data-icon="gear"></span><span data-i18n="settings"></span></button>
   </div>
   <div class="stats" id="stats"></div>
+  <div class="mapbtns gut">
+    <button id="rotBtn" aria-pressed="false"></button>
+    <button id="followBtn" aria-pressed="true"><span data-icon="locate"></span><span data-i18n="center"></span></button>
+    <button id="layerBtn"></button>
+  </div>
   <div class="mapwrap">
     <div id="map" class="map"></div>
     <div class="banner" id="banner" hidden></div>
     <button class="notechip" id="noteChip" hidden></button>
-    <div class="mapbtns">
-      <button id="rotBtn" aria-pressed="false"></button>
-      <button id="followBtn" aria-pressed="true"><span data-icon="locate"></span><span data-i18n="center"></span></button>
-      <button id="layerBtn"></button>
-    </div>
   </div>
   <div>
     <p class="note gut" id="hintLine"></p>
@@ -474,7 +482,7 @@ en:{
   leadNote:'The dog is usually ahead of the handler. Alerts and distances to turns and articles use the point this far ahead of you along the track.',
   setRotate:'Rotate the map with the phone',setLine:'Line thickness on the map',lineThin:'Thin',lineMed:'Medium',lineThick:'Thick',setTest:'Test alert',
   sayTurn:(d,m)=>`Turn ${d} in ${m} meters`,sayArt:(k,m)=>`Article ${k} in ${m} meters`,
-  rotOn:'Phone heading',rotFree:'Turned by hand',rotFreeHint:'You turned the map by hand. To follow the phone again, tap "Turned by hand".',rotOff:'North up',noCompass:'This phone does not report a heading. The map turns with your walking direction once you move.',
+  rotOn:'Heading',rotFree:'By hand',rotFreeHint:'You turned the map by hand. To follow the phone\'s heading again, tap "By hand".',rotOff:'North up',noCompass:'This phone does not report a heading. The map turns with your walking direction once you move.',
   share:'Share',shareText:n=>`Tracking track: ${n}`,linkCopied:'Link copied',copyLink:'Copy link',linkTitle:'Track link',
   linkNote:'Send this link to the other phone. Opening it offers to save the track.',
   badLink:'The track link is broken or cut off. Ask the sender to send it again.',alreadySaved:'This track is already saved on this phone.',
@@ -546,7 +554,7 @@ de:{
   leadNote:'Der Hund ist meist vor dem Hundeführer. Hinweise und Abstände zu Winkeln und Gegenständen gelten für den Punkt, der so weit vor dir auf der Fährte liegt.',
   setRotate:'Karte mit dem Handy drehen',setLine:'Linienstärke auf der Karte',lineThin:'Dünn',lineMed:'Mittel',lineThick:'Dick',setTest:'Hinweis testen',
   sayTurn:(d,m)=>`Winkel nach ${d} in ${m} Metern`,sayArt:(k,m)=>`Gegenstand ${k} in ${m} Metern`,
-  rotOn:'Handy-Richtung',rotFree:'Von Hand gedreht',rotFreeHint:'Du hast die Karte von Hand gedreht. Um wieder der Handy-Richtung zu folgen, tippe auf „Von Hand gedreht“.',rotOff:'Norden oben',noCompass:'Das Handy meldet keine Richtung. Die Karte dreht sich mit deiner Gehrichtung, sobald du dich bewegst.',
+  rotOn:'Richtung',rotFree:'Von Hand',rotFreeHint:'Du hast die Karte von Hand gedreht. Um wieder der Handy-Richtung zu folgen, tippe auf „Von Hand“.',rotOff:'Norden oben',noCompass:'Das Handy meldet keine Richtung. Die Karte dreht sich mit deiner Gehrichtung, sobald du dich bewegst.',
   share:'Teilen',shareText:n=>`Fährte: ${n}`,linkCopied:'Link kopiert',copyLink:'Link kopieren',linkTitle:'Link zur Fährte',
   linkNote:'Schick den Link an das andere Handy. Beim Öffnen wird angeboten, die Fährte zu speichern.',
   badLink:'Der Link zur Fährte ist beschädigt oder abgeschnitten. Bitte den Absender, ihn erneut zu schicken.',alreadySaved:'Diese Fährte ist auf diesem Handy schon gespeichert.',
@@ -1084,6 +1092,7 @@ function layFood(){
 }
 async function dropFood(i){if(!lay||!lay.food[i])return;if(await ask(T('foodDelAsk'),T('foodDelYes'))){lay.food.splice(i,1);store('gps-lay',JSON.stringify(lay));drawLay();renderLay()}}
 $('foodBtn').onclick=layFood;
+$('hintLine').onclick=()=>$('hintLine').classList.toggle('open'); // the hint shows two lines; a tap shows all of it
 $('ptNoteBtn').onclick=()=>editNote({pt:-1});
 function layMark(){
   if(!lay||!lastPos)return;ev('article_marked',{n:lay.arts.length+1,from_plan:!!plan});
