@@ -186,9 +186,10 @@ dialog textarea{resize:vertical;min-height:84px}
 .setgrid{display:flex;flex-direction:column;gap:14px}
 .setgrid .row{display:grid;grid-template-columns:1fr 1fr;gap:10px;align-items:end}
 dialog label.chk{flex-direction:row;align-items:center;gap:12px;font-weight:500;min-height:40px}
-dialog label.chk input{width:24px;height:24px;min-height:0;accent-color:var(--forest)}
+dialog label.chk input{width:24px;height:24px;min-height:0;flex:none;accent-color:var(--forest)}
 .chkrow{display:grid;grid-template-columns:1fr 1fr;gap:2px 14px;padding:10px 12px;border:1.5px solid var(--line);border-radius:var(--r-btn)}
 .chkrow>span{grid-column:1/-1;font-weight:600}
+.chkrow .row{grid-column:1/-1;margin-top:8px}
 .small{font-size:14px;color:var(--muted);margin:-6px 0 0}
 .dacts{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:10px;margin-top:18px}
 .sum{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin:0}
@@ -346,16 +347,16 @@ body:has(#screen:not([hidden])) .toast{bottom:auto;top:calc(250px + env(safe-are
   <form method="dialog" id="setForm">
     <h3 data-i18n="setTitle"></h3>
     <div class="setgrid">
-      <div class="row">
-        <label for="sAlert"><span data-i18n="setAlert"></span>
-          <select id="sAlert"><option value="none" data-i18n="alNone"></option><option value="vibrate" data-i18n="alVib"></option><option value="voice" data-i18n="alVoice"></option></select></label>
-        <label for="sAlertDist"><span data-i18n="setAlertDist"></span><select id="sAlertDist"></select></label>
-      </div>
       <div class="chkrow"><span data-i18n="setAlertOn"></span>
         <label class="chk" for="sAlT"><input type="checkbox" id="sAlT"><span data-i18n="alTurns"></span></label>
         <label class="chk" for="sAlA"><input type="checkbox" id="sAlA"><span data-i18n="alArts"></span></label>
         <label class="chk" for="sAlN"><input type="checkbox" id="sAlN"><span data-i18n="alNotes"></span></label>
         <label class="chk" for="sAlF"><input type="checkbox" id="sAlF"><span data-i18n="alFood"></span></label>
+        <div class="row">
+          <label for="sAlert"><span data-i18n="setAlert"></span>
+            <select id="sAlert"><option value="none" data-i18n="alNone"></option><option value="vibrate" data-i18n="alVib"></option><option value="voice" data-i18n="alVoice"></option></select></label>
+          <label for="sAlertDist"><span data-i18n="setAlertDist"></span><select id="sAlertDist"></select></label>
+        </div>
       </div>
       <label class="chk" for="sStats"><input type="checkbox" id="sStats"><span data-i18n="setStats"></span></label>
       <label class="chk" for="sAuto"><input type="checkbox" id="sAuto"><span data-i18n="setAuto"></span></label>
@@ -423,7 +424,7 @@ he:{
   stepsU:'צעדים',setStats:'שלח נתוני שימוש אנונימיים (בלי מיקום ובלי שמות) כדי לעזור לשפר את האפליקציה',ptNoteBtn:'הערה',ptNoteTitle:'הערה במקום הזה',ptNoteSaved:'ההערה נשמרה במסלול',ptNoteDel:'ההערה נמחקה',nearNote:m=>`הערה בעוד כ-${m} מ'`,sayNote:m=>`הערה בעוד ${m} מטר`,alNotes:'הערות',
   markFood:'תחנת מזון',foodMarked:k=>`תחנת מזון ${k} סומנה`,foodDelAsk:'למחוק את תחנת המזון?',foodDelYes:'מחק',foodStation:'תחנת מזון',
   nearFood:m=>`תחנת מזון לפניך, כ-${m} מ'`,sayFood:m=>`תחנת מזון בעוד ${m} מטר`,
-  setAlertOn:'התראה על:',alTurns:'פניות',alArts:'חפצים',alFood:'תחנות מזון',
+  setAlertOn:'התראה לפני:',alTurns:'פניות',alArts:'חפצים',alFood:'תחנות מזון',
   setAuto:'סמן חפץ כנמצא כשעומדים לידו 10 שניות',
   startRun:'התחל גישוש',stopRun:'סיים גישוש',artFound:'חפץ נמצא',artMissed:'לא נמצא',
   autoFound:k=>`חפץ ${k} סומן כנמצא (עמדת 10 שניות לידו). לחיצה על החפץ במפה משנה.`,missedMsg:k=>`חפץ ${k} סומן כלא נמצא`,allDone:'כל החפצים סומנו',
@@ -448,8 +449,8 @@ he:{
   planTurn:(d,sh,s)=>`${sh?'פנייה חדה':'פנייה'} ${d} בעוד ${s} צעדים`,
   planEnd:s=>`סוף המסלול בעוד ${s} צעדים. שם מניחים את החפץ האחרון.`,
   badPlan:'קוד המסלול לא תקין.',planBusy:'יש הנחת מסלול שלא הסתיימה. סיים או בטל אותה קודם.',
-  settings:'הגדרות',setTitle:'התראות ומפה',setAlert:'התראה לפני פנייה או חפץ',alNone:'ללא',alVib:'רטט',alVoice:'קולית',
-  setAlertDist:'כמה לפני',setLead:'הכלב הולך לפניי בערך',lead0:'0 (לפי הטלפון)',
+  settings:'הגדרות',setTitle:'התראות ומפה',setAlert:'סוג ההתראה',alNone:'ללא',alVib:'רטט',alVoice:'קולית',
+  setAlertDist:'כמה מטרים לפני',setLead:'הכלב הולך לפניי בערך',lead0:'0 (לפי הטלפון)',
   leadNote:'הכלב בדרך כלל מקדים את המוביל. ההתראות והמרחקים לפנייה ולחפץ יחושבו לפי הנקודה שנמצאת המרחק הזה לפניך לאורך המסלול.',
   setRotate:'סובב את המפה לפי כיוון הטלפון',setLine:'עובי הקו במפה',lineThin:'דק',lineMed:'בינוני',lineThick:'עבה',setTest:'נסה התראה',
   sayTurn:(d,m)=>`פנייה ${d} בעוד ${m} מטר`,sayArt:(k,m)=>`חפץ ${k} בעוד ${m} מטר`,
@@ -495,7 +496,7 @@ en:{
   stepsU:'steps',setStats:'Send anonymous usage data (no location, no names) to help improve the app',ptNoteBtn:'Note',ptNoteTitle:'Note at this spot',ptNoteSaved:'Note saved on the track',ptNoteDel:'Note deleted',nearNote:m=>`Note in about ${m} m`,sayNote:m=>`Note in ${m} meters`,alNotes:'Notes',
   markFood:'Food station',foodMarked:k=>`Food station ${k} marked`,foodDelAsk:'Delete this food station?',foodDelYes:'Delete',foodStation:'Food station',
   nearFood:m=>`Food station ahead, about ${m} m`,sayFood:m=>`Food station in ${m} meters`,
-  setAlertOn:'Alert for:',alTurns:'Turns',alArts:'Articles',alFood:'Food stations',
+  setAlertOn:'Alert before:',alTurns:'Turns',alArts:'Articles',alFood:'Food stations',
   setAuto:'Mark an article found after standing by it for 10 seconds',
   startRun:'Start tracking',stopRun:'Finish tracking',artFound:'Article found',artMissed:'Not found',
   autoFound:k=>`Article ${k} marked found (you stood by it for 10 seconds). Tap it on the map to change.`,missedMsg:k=>`Article ${k} marked not found`,allDone:'All articles marked',
@@ -520,8 +521,8 @@ en:{
   planTurn:(d,sh,s)=>`${sh?'Sharp turn':'Turn'} ${d} in ${s} steps`,
   planEnd:s=>`End of the track in ${s} steps. The last article goes there.`,
   badPlan:'The track code is not valid.',planBusy:'A track you started laying is not finished. Finish or discard it first.',
-  settings:'Settings',setTitle:'Alerts and map',setAlert:'Alert before a turn or article',alNone:'None',alVib:'Vibration',alVoice:'Voice',
-  setAlertDist:'How far before',setLead:'The dog walks ahead of me by about',lead0:'0 (use the phone)',
+  settings:'Settings',setTitle:'Alerts and map',setAlert:'Alert type',alNone:'None',alVib:'Vibration',alVoice:'Voice',
+  setAlertDist:'How many meters before',setLead:'The dog walks ahead of me by about',lead0:'0 (use the phone)',
   leadNote:'The dog is usually ahead of the handler. Alerts and distances to turns and articles use the point this far ahead of you along the track.',
   setRotate:'Rotate the map with the phone',setLine:'Line thickness on the map',lineThin:'Thin',lineMed:'Medium',lineThick:'Thick',setTest:'Test alert',
   sayTurn:(d,m)=>`Turn ${d} in ${m} meters`,sayArt:(k,m)=>`Article ${k} in ${m} meters`,
@@ -567,7 +568,7 @@ de:{
   stepsU:'Schr.',setStats:'Anonyme Nutzungsdaten senden (ohne Standort und Namen), um die App zu verbessern',ptNoteBtn:'Notiz',ptNoteTitle:'Notiz an dieser Stelle',ptNoteSaved:'Notiz auf der Fährte gespeichert',ptNoteDel:'Notiz gelöscht',nearNote:m=>`Notiz in ca. ${m} m`,sayNote:m=>`Notiz in ${m} Metern`,alNotes:'Notizen',
   markFood:'Futterstelle',foodMarked:k=>`Futterstelle ${k} markiert`,foodDelAsk:'Diese Futterstelle löschen?',foodDelYes:'Löschen',foodStation:'Futterstelle',
   nearFood:m=>`Futterstelle voraus, ca. ${m} m`,sayFood:m=>`Futterstelle in ${m} Metern`,
-  setAlertOn:'Hinweis bei:',alTurns:'Winkeln',alArts:'Gegenständen',alFood:'Futterstellen',
+  setAlertOn:'Hinweis vor:',alTurns:'Winkeln',alArts:'Gegenständen',alFood:'Futterstellen',
   setAuto:'Gegenstand als gefunden markieren, wenn man 10 Sekunden daneben steht',
   startRun:'Ausarbeiten starten',stopRun:'Ausarbeiten beenden',artFound:'Gefunden',artMissed:'Nicht gefunden',
   autoFound:k=>`Gegenstand ${k} als gefunden markiert (10 Sekunden daneben gestanden). Zum Ändern auf der Karte antippen.`,missedMsg:k=>`Gegenstand ${k} als nicht gefunden markiert`,allDone:'Alle Gegenstände markiert',
@@ -592,8 +593,8 @@ de:{
   planTurn:(d,sh,s)=>`${sh?'Spitzer Winkel':'Winkel'} nach ${d} in ${s} Schritten`,
   planEnd:s=>`Ende der Fährte in ${s} Schritten. Dort kommt der letzte Gegenstand hin.`,
   badPlan:'Der Fährtencode ist ungültig.',planBusy:'Eine begonnene Fährte ist nicht fertig. Beende oder verwirf sie zuerst.',
-  settings:'Einstellungen',setTitle:'Hinweise und Karte',setAlert:'Hinweis vor Winkel oder Gegenstand',alNone:'Keiner',alVib:'Vibration',alVoice:'Sprache',
-  setAlertDist:'Wie weit vorher',setLead:'Der Hund ist mir voraus um etwa',lead0:'0 (Handy-Position)',
+  settings:'Einstellungen',setTitle:'Hinweise und Karte',setAlert:'Art des Hinweises',alNone:'Keiner',alVib:'Vibration',alVoice:'Sprache',
+  setAlertDist:'Wie viele Meter vorher',setLead:'Der Hund ist mir voraus um etwa',lead0:'0 (Handy-Position)',
   leadNote:'Der Hund ist meist vor dem Hundeführer. Hinweise und Abstände zu Winkeln und Gegenständen gelten für den Punkt, der so weit vor dir auf der Fährte liegt.',
   setRotate:'Karte mit dem Handy drehen',setLine:'Linienstärke auf der Karte',lineThin:'Dünn',lineMed:'Mittel',lineThick:'Dick',setTest:'Hinweis testen',
   sayTurn:(d,m)=>`Winkel nach ${d} in ${m} Metern`,sayArt:(k,m)=>`Gegenstand ${k} in ${m} Metern`,
