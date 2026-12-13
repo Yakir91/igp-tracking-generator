@@ -169,6 +169,8 @@ body:has(#screen:not([hidden])){overflow:hidden;overscroll-behavior:none}
 .mk-food svg{width:14px;height:14px;display:block}
 .mk-note{width:22px;height:22px;border-radius:6px;background:var(--notec);border:2px solid #fff;display:grid;place-items:center;box-shadow:0 1px 4px rgba(0,0,0,.4)}
 .mk-note svg{width:13px;height:13px;display:block}
+.mk-lbl.trk{min-width:22px;height:22px;padding:0 5px;border-radius:11px;display:grid;place-items:center;background:rgba(255,255,255,.75);border-color:#9AA59D;color:#58645B;font-size:12px}
+.mk-lbl.trk.laid{background:#fff;border-color:#17201A;color:#17201A}
 .mk-lbl{background:rgba(255,246,207,.95);color:#5A3D05;border:1.5px solid #C99A06;border-radius:8px;padding:1px 6px;font:700 12px var(--f-body);font-variant-numeric:tabular-nums;white-space:nowrap;pointer-events:none}
 .mk-me{width:20px;height:20px;border-radius:50%;background:#1F6FEB;border:3px solid #fff;box-shadow:0 0 0 3px rgba(31,111,235,.3),0 1px 5px rgba(0,0,0,.4)}
 
@@ -358,6 +360,7 @@ body:has(#screen:not([hidden])) .toast{bottom:auto;top:calc(250px + env(safe-are
           <label for="sAlertDist"><span data-i18n="setAlertDist"></span><select id="sAlertDist"></select></label>
         </div>
       </div>
+      <label for="sNear"><span data-i18n="setNear"></span><select id="sNear"></select></label>
       <label class="chk" for="sStats"><input type="checkbox" id="sStats"><span data-i18n="setStats"></span></label>
       <label class="chk" for="sAuto"><input type="checkbox" id="sAuto"><span data-i18n="setAuto"></span></label>
       <label for="sLead"><span data-i18n="setLead"></span><select id="sLead"></select></label>
@@ -421,7 +424,11 @@ he:{
   addNote:k=>`הוסף הערה לחפץ ${k}`,noteTitle:k=>`הערה לחפץ ${k}`,noteLabel:'מה כדאי למגשש לדעת כאן? (יוצג לו כשהכלב קרוב)',noteSaved:k=>`ההערה לחפץ ${k} נשמרה`,
   quickNotes:['בעשב גבוה','ליד שיח','על שביל','ליד עמוד','בשקע','במעבר בין שטחים'],
   legSteps:s=>`${s} צ'`,ofSteps:s=>`מתוך ${s}`,
-  stepsU:'צעדים',setStats:'שלח נתוני שימוש אנונימיים (בלי מיקום ובלי שמות) כדי לעזור לשפר את האפליקציה',ptNoteBtn:'הערה',ptNoteTitle:'הערה במקום הזה',ptNoteSaved:'ההערה נשמרה במסלול',ptNoteDel:'ההערה נמחקה',nearNote:m=>`הערה בעוד כ-${m} מ'`,sayNote:m=>`הערה בעוד ${m} מטר`,alNotes:'הערות',
+  stepsU:'צעדים',trialBase:'כינוס',trialTrackNo:n=>`מסלול ${n}`,trialTrackName:(n,s)=>`מסלול ${n} · ${s}`,
+  nearTrack:(n,m)=>`זהירות: מסלול ${n} במרחק ${m} מ'`,setNear:'התראה כשמתקרבים למסלול אחר (מבחנים)',nearOff:'כבוי',
+  toFlag:(m,s)=>`דגל ההתחלה בעוד ${m} מ'${s?', '+s:''}`,atFlag:'אתה בדגל ההתחלה. לחץ "התחל הנחה".',dirAhead:'לפניך',dirBehind:'מאחוריך',dirRight:'מימין',dirLeft:'משמאל',
+  trialReady:who=>`${who}. המסלול מסומן בצהוב במקומו בשטח, המסלולים האחרים מסביב: מלאים אם כבר הונחו, חיוורים אם עוד יונחו. לך לדגל ולחץ "התחל הנחה".`,
+  trialHint:'לך לאורך הקו הצהוב. אם תתקרב למסלול אחר תקבל התראה. שעת ההתחלה והסיום נרשמות במבחן.',trialMissing:'פרטי המסלול מהמבחן לא נמצאו. פתחו שוב "הנח בשטח" מכרטיס המסלול.',setStats:'שלח נתוני שימוש אנונימיים (בלי מיקום ובלי שמות) כדי לעזור לשפר את האפליקציה',ptNoteBtn:'הערה',ptNoteTitle:'הערה במקום הזה',ptNoteSaved:'ההערה נשמרה במסלול',ptNoteDel:'ההערה נמחקה',nearNote:m=>`הערה בעוד כ-${m} מ'`,sayNote:m=>`הערה בעוד ${m} מטר`,alNotes:'הערות',
   markFood:'תחנת מזון',foodMarked:k=>`תחנת מזון ${k} סומנה`,foodDelAsk:'למחוק את תחנת המזון?',foodDelYes:'מחק',foodStation:'תחנת מזון',
   nearFood:m=>`תחנת מזון לפניך, כ-${m} מ'`,sayFood:m=>`תחנת מזון בעוד ${m} מטר`,
   setAlertOn:'התראה לפני:',alTurns:'פניות',alArts:'חפצים',alFood:'תחנות מזון',
@@ -493,7 +500,11 @@ en:{
   addNote:k=>`Add a note to article ${k}`,noteTitle:k=>`Note for article ${k}`,noteLabel:'What should the handler know here? (shown when the dog gets close)',noteSaved:k=>`Note for article ${k} saved`,
   quickNotes:['In tall grass','By a bush','On a path','By a pole','In a dip','At a cover change'],
   legSteps:s=>`${s} st`,ofSteps:s=>`of ${s}`,
-  stepsU:'steps',setStats:'Send anonymous usage data (no location, no names) to help improve the app',ptNoteBtn:'Note',ptNoteTitle:'Note at this spot',ptNoteSaved:'Note saved on the track',ptNoteDel:'Note deleted',nearNote:m=>`Note in about ${m} m`,sayNote:m=>`Note in ${m} meters`,alNotes:'Notes',
+  stepsU:'steps',trialBase:'Assembly',trialTrackNo:n=>`Track ${n}`,trialTrackName:(n,s)=>`Track ${n} · ${s}`,
+  nearTrack:(n,m)=>`Careful: track ${n} is ${m} m away`,setNear:'Alert when close to another track (trials)',nearOff:'Off',
+  toFlag:(m,s)=>`Start flag in ${m} m${s?', '+s:''}`,atFlag:'You are at the start flag. Tap "Start laying".',dirAhead:'ahead',dirBehind:'behind you',dirRight:'to your right',dirLeft:'to your left',
+  trialReady:who=>`${who}. The track is shown in yellow in its place in the field, the other tracks around it: solid if already laid, faint if still to be laid. Walk to the flag and tap "Start laying".`,
+  trialHint:'Walk along the yellow line. You get an alert if you come close to another track. Start and finish times are recorded in the trial.',trialMissing:'The track details from the trial were not found. Open "Lay in the field" again from the track card.',setStats:'Send anonymous usage data (no location, no names) to help improve the app',ptNoteBtn:'Note',ptNoteTitle:'Note at this spot',ptNoteSaved:'Note saved on the track',ptNoteDel:'Note deleted',nearNote:m=>`Note in about ${m} m`,sayNote:m=>`Note in ${m} meters`,alNotes:'Notes',
   markFood:'Food station',foodMarked:k=>`Food station ${k} marked`,foodDelAsk:'Delete this food station?',foodDelYes:'Delete',foodStation:'Food station',
   nearFood:m=>`Food station ahead, about ${m} m`,sayFood:m=>`Food station in ${m} meters`,
   setAlertOn:'Alert before:',alTurns:'Turns',alArts:'Articles',alFood:'Food stations',
@@ -565,7 +576,11 @@ de:{
   addNote:k=>`Notiz zu Gegenstand ${k} hinzufügen`,noteTitle:k=>`Notiz zu Gegenstand ${k}`,noteLabel:'Was sollte der Hundeführer hier wissen? (wird angezeigt, wenn der Hund nahe ist)',noteSaved:k=>`Notiz zu Gegenstand ${k} gespeichert`,
   quickNotes:['Im hohen Gras','Am Busch','Auf einem Weg','Am Pfosten','In einer Senke','Am Bewuchswechsel'],
   legSteps:s=>`${s} Schr.`,ofSteps:s=>`von ${s}`,
-  stepsU:'Schr.',setStats:'Anonyme Nutzungsdaten senden (ohne Standort und Namen), um die App zu verbessern',ptNoteBtn:'Notiz',ptNoteTitle:'Notiz an dieser Stelle',ptNoteSaved:'Notiz auf der Fährte gespeichert',ptNoteDel:'Notiz gelöscht',nearNote:m=>`Notiz in ca. ${m} m`,sayNote:m=>`Notiz in ${m} Metern`,alNotes:'Notizen',
+  stepsU:'Schr.',trialBase:'Sammelpunkt',trialTrackNo:n=>`Fährte ${n}`,trialTrackName:(n,s)=>`Fährte ${n} · ${s}`,
+  nearTrack:(n,m)=>`Achtung: Fährte ${n} ist ${m} m entfernt`,setNear:'Hinweis bei Nähe zu einer anderen Fährte (Prüfungen)',nearOff:'Aus',
+  toFlag:(m,s)=>`Abgangsschild in ${m} m${s?', '+s:''}`,atFlag:'Du stehst am Abgangsschild. Tippe auf „Legen starten“.',dirAhead:'vor dir',dirBehind:'hinter dir',dirRight:'rechts von dir',dirLeft:'links von dir',
+  trialReady:who=>`${who}. Die Fährte ist gelb an ihrem Platz im Gelände eingezeichnet, die anderen Fährten ringsum: kräftig, wenn schon gelegt, blass, wenn sie noch gelegt werden. Geh zum Schild und tippe auf „Legen starten“.`,
+  trialHint:'Geh entlang der gelben Linie. Kommst du einer anderen Fährte nahe, bekommst du einen Hinweis. Beginn und Ende werden in der Prüfung erfasst.',trialMissing:'Die Fährtendaten aus der Prüfung wurden nicht gefunden. Öffne „Im Gelände legen“ erneut von der Fährtenkarte.',setStats:'Anonyme Nutzungsdaten senden (ohne Standort und Namen), um die App zu verbessern',ptNoteBtn:'Notiz',ptNoteTitle:'Notiz an dieser Stelle',ptNoteSaved:'Notiz auf der Fährte gespeichert',ptNoteDel:'Notiz gelöscht',nearNote:m=>`Notiz in ca. ${m} m`,sayNote:m=>`Notiz in ${m} Metern`,alNotes:'Notizen',
   markFood:'Futterstelle',foodMarked:k=>`Futterstelle ${k} markiert`,foodDelAsk:'Diese Futterstelle löschen?',foodDelYes:'Löschen',foodStation:'Futterstelle',
   nearFood:m=>`Futterstelle voraus, ca. ${m} m`,sayFood:m=>`Futterstelle in ${m} Metern`,
   setAlertOn:'Hinweis vor:',alTurns:'Winkeln',alArts:'Gegenständen',alFood:'Futterstellen',
@@ -658,7 +673,7 @@ function locate(g,p,last){
   return r;
 }
 const fmtT=ms=>{const s=Math.max(0,Math.floor(ms/1000)),h=Math.floor(s/3600),m=Math.floor(s%3600/60),x=s%60;return(h?h+':'+String(m).padStart(2,'0'):m)+':'+String(x).padStart(2,'0')};
-const steps=m=>Math.round(m/STEP);
+const steps=m=>Math.round(m/(typeof plan!=='undefined'&&plan&&plan.step||STEP));
 
 /* ---------- a planned track from the generator, laid out from where you stand ---------- */
 // The plan comes as the generator's track code (M-...): legs as heading + steps (an arc is ~heading>steps),
@@ -879,7 +894,7 @@ function marker(ll,kind,opt){
   else if(kind==='turn')el=elFrom('','mk-turn'+(opt.plan?' plan':'')+(opt.sharp?' sharp':''));
   else if(kind==='food')el=elFrom(FOOD_SVG,'mk-food');
   else if(kind==='note')el=elFrom(NOTE_SVG,'mk-note');
-  else if(kind==='lbl')el=elFrom(opt.text,'mk-lbl');
+  else if(kind==='lbl')el=elFrom(opt.text,'mk-lbl'+(opt.cls?' '+opt.cls:''));
   else el=elFrom('','mk-me');
   el.style.width=kind==='art'?'34px':'';el.style.height=kind==='art'?'34px':'';
   if(opt.onClick){el.style.cursor='pointer';el.addEventListener('click',e=>{e.stopPropagation();opt.onClick()})}
@@ -891,13 +906,14 @@ function marker(ll,kind,opt){
 const LINE_W={thin:[2,4],medium:[3,6],thick:[4,8]};
 const lineW=()=>LINE_W[cfg.line]||LINE_W.thick;
 function restyleLines(){const [w,c]=lineW();drawn.forEach(o=>{if(o.id&&map.getLayer(o.id)){map.setPaintProperty(o.id,'line-width',w);map.setPaintProperty(o.id+'c','line-width',c)}})}
-function casedLine(pts,color,dashed){
+function casedLine(pts,color,dashed,op){
+  op=op==null?1:op;
   const id='l'+(++uid),data={type:'Feature',geometry:{type:'LineString',coordinates:pts.map(lnglat)}};
   const obj={id,remove(){if(!map.getSource(id))return;map.removeLayer(id+'c');map.removeLayer(id);map.removeSource(id)}};
   whenReady(()=>{
     map.addSource(id,{type:'geojson',data});
-    map.addLayer({id:id+'c',type:'line',source:id,layout:{'line-join':'round','line-cap':'round'},paint:{'line-color':'#fff','line-width':lineW()[1],'line-opacity':0.85}});
-    map.addLayer({id,type:'line',source:id,layout:{'line-join':'round','line-cap':dashed?'butt':'round'},paint:Object.assign({'line-color':color,'line-width':lineW()[0]},dashed?{'line-dasharray':[2,2]}:{})});
+    map.addLayer({id:id+'c',type:'line',source:id,layout:{'line-join':'round','line-cap':'round'},paint:{'line-color':'#fff','line-width':lineW()[1],'line-opacity':0.85*op}});
+    map.addLayer({id,type:'line',source:id,layout:{'line-join':'round','line-cap':dashed?'butt':'round'},paint:Object.assign({'line-color':color,'line-width':lineW()[0],'line-opacity':op},dashed?{'line-dasharray':[2,2]}:{})});
   });
   drawn.push(obj);return obj;
 }
@@ -995,7 +1011,7 @@ function startLay(draft,newPlan){
   if(lay)drawLay();
   startGps((p,acc,t)=>{
     if(lay&&acc<=GOOD_ACC){const last=lay.pts[lay.pts.length-1];if(!last||hav(last,p)>=2){lay.pts.push([p[0],p[1],t]);store('gps-lay',JSON.stringify(lay));drawLay()}}
-    if(lay&&plan)planFix(p);
+    if(plan&&(lay||plan.kind==='trial'))planFix(p);
     renderLay();
   });
   clearInterval(tick);tick=setInterval(renderLay,1000);
@@ -1010,10 +1026,83 @@ function drawLay(){
   layFoodMk.forEach(m=>m.remove());layFoodMk=(lay.food||[]).map((f,i)=>marker(f.ll,'food',{onClick:()=>dropFood(i)}));
   layArtMk.forEach(m=>m.remove());layArtMk=lay.arts.map((a,k)=>marker(a.ll,'art',{k:k+1,note:a.note,onClick:()=>editNote(k)}));
 }
+/* ---------- a track from the trial manager, pinned to its place on the field ----------
+   The package (trials-app/src/state/fieldlink.ts) has the track to lay and the rest of the trial in GPS
+   coordinates. Unlike a generator track it does not turn with the phone: it is laid where it was planned. */
+function trialGeo(pk){
+  const tg=pk.target,P=projector(tg.pts[0]),xy=tg.pts.map(P),cum=[0];
+  for(let i=1;i<xy.length;i++)cum.push(cum[i-1]+Math.hypot(xy[i][0]-xy[i-1][0],xy[i][1]-xy[i-1][1]));
+  const g={P,xy,cum,ll:tg.pts,len:cum[cum.length-1],total:tg.paces};
+  // a place on the line at a given pace (the package gives the pace at every point)
+  const atPace=pc=>{const pp=tg.pp;let i=1;while(i<pp.length-1&&pp[i]<pc)i++;const a=pp[i-1],b=pp[i],f=b>a?(pc-a)/(b-a):0,A=tg.pts[i-1],B=tg.pts[i];return[A[0]+(B[0]-A[0])*f,A[1]+(B[1]-A[1])*f]};
+  g.turns=tg.corners.map(c=>({cum:locate(g,c.ll,null).cum,dir:c.dir>0?'right':'left',sharp:c.acute,ll:c.ll}));
+  g.arts=tg.articles.map(a=>({ll:a.ll,cum:locate(g,a.ll,null).cum,k:a.n-1}));
+  // step counts as on the layer card: each leg cut at its articles
+  g.legs=[];tg.legs.forEach(l=>{const cuts=[l.start,...tg.articles.map(a=>a.pace).filter(p=>p>l.start&&p<l.start+l.paces).sort((a,b)=>a-b),l.start+l.paces];
+    for(let k=0;k<cuts.length-1;k++){const n=Math.round(cuts[k+1]-cuts[k]);if(n>0)g.legs.push({ll:atPace((cuts[k]+cuts[k+1])/2),L:n})}});
+  g.cross=[];
+  // the other tracks, in the same metres, to warn when getting close
+  g.others=pk.tracks.map(t=>({no:t.no,lines:[t.pts.map(P),...t.cross.map(c=>c.map(P))]}));
+  return g;
+}
+// the trial around the track: fields, access paths, the assembly point, every other track
+// (laid: solid; still to be laid: faint) and the walking route to the start flag
+function drawTrialSurroundings(pk){
+  const out=[];
+  (pk.fields||[]).forEach(f=>out.push(casedLine(f.concat([f[0]]),'#C4471D',true,0.8)));
+  (pk.paths||[]).forEach(pa=>out.push(casedLine(pa,'#8a5a1f',false,0.9)));
+  if(pk.base)out.push(marker(pk.base,'lbl',{text:T('trialBase')}));
+  pk.tracks.forEach(t=>{const op=t.laid?1:0.3;
+    out.push(casedLine(t.pts,t.color,false,op));t.cross.forEach(c=>out.push(casedLine(c,'#111111',true,op)));
+    // its number in the middle of the track, away from the access path where all the flags stand
+    const m=marker(t.pts[Math.floor(t.pts.length/2)],'lbl',{text:String(t.no),cls:'trk'+(t.laid?' laid':'')});out.push(m)});
+  (pk.ownCross||[]).forEach(c=>out.push(casedLine(c,'#7B4FD6',true,0.5)));
+  if(pk.target.approach&&!lay)out.push(casedLine(pk.target.approach,'#ffffff',true,0.9));
+  return out;
+}
+// how far the nearest other track is (metres), and which one
+function nearestOther(p){
+  if(!planG||!planG.others)return null;const q=planG.P(p);let best=null;
+  planG.others.forEach(t=>t.lines.forEach(L=>{for(let i=1;i<L.length;i++){const a=L[i-1],b=L[i],dx=b[0]-a[0],dy=b[1]-a[1],l2=dx*dx+dy*dy;let f=l2?((q[0]-a[0])*dx+(q[1]-a[1])*dy)/l2:0;f=Math.max(0,Math.min(1,f));
+    const d=Math.hypot(q[0]-a[0]-f*dx,q[1]-a[1]-f*dy);if(!best||d<best.d)best={d,no:t.no}}}));
+  return best;
+}
+// close to another track: an alert once, again only after moving away and coming back
+let nearWarned={};
+function nearCheck(p){
+  if(!plan||plan.kind!=='trial'||!cfg.near)return;
+  const n=nearestOther(p);nearCheck.cur=n&&n.d<cfg.near?n:null;
+  planG.others.forEach(t=>{if(nearWarned[t.no]&&(!n||n.no!==t.no||n.d>cfg.near+5))delete nearWarned[t.no]});
+  if(n&&n.d<cfg.near&&!nearWarned[n.no]){nearWarned[n.no]=1;alertNow(cfg.alert==='none'?'vibrate':cfg.alert,T('nearTrack',n.no,Math.round(n.d)),'near')}
+}
+// the laying start and finish go into the trial's own record, like a tap in live control
+function trialMark(k){
+  if(!plan||plan.kind!=='trial')return;const pk=plan.pkg;
+  try{const s=JSON.parse(localStorage.getItem(pk.trial.key)||'null');if(!s||!s.settings||s.settings.date!==pk.trial.date)return;
+    const [y,m,d]=pk.trial.date.split('-').map(Number),min=(Date.now()-new Date(y,m-1,d).getTime())/60000;
+    s.actuals=s.actuals||{};const a=s.actuals[pk.target.id]=s.actuals[pk.target.id]||{};
+    if(k==='clear'){delete a.ls;delete a.le;delete a.res}else{a[k]=min;if(k==='ls')a.res=pk.target.res}
+    localStorage.setItem(pk.trial.key,JSON.stringify(s));window.account&&account.enabled&&account.changed();ev('trial_time_recorded',{what:k});
+  }catch(e){}
+}
 // Draw the plan. Before the start it follows you and the phone's heading, so you can see where it will go;
 // at the start it is pinned to the flag. Redrawn only when its position or heading really changed.
 function drawPlan(){
   if(!plan)return;
+  if(plan.kind==='trial'){
+    const key='trial|'+(lay?1:0);if(key===planKey)return;planKey=key;
+    planDrawn.forEach(x=>x.remove());drawn=drawn.filter(x=>!planDrawn.includes(x));planDrawn=[];
+    planG=trialGeo(plan.pkg);
+    planDrawn.push(...drawTrialSurroundings(plan.pkg));
+    planDrawn.push(casedLine(planG.ll,'#E8B500',true));
+    planG.turns.forEach(t=>planDrawn.push(marker(t.ll,'turn',{plan:true,sharp:t.sharp})));
+    planG.legs.forEach(l=>planDrawn.push(marker(l.ll,'lbl',{text:T('legSteps',l.L)})));
+    planG.arts.forEach(a=>planDrawn.push(marker(a.ll,'art',{k:a.k+1,plan:true})));
+    planDrawn.push(marker(planG.ll[0],'flag'));
+    // on opening: the whole track and its route in view (the trial around it), not where you stand
+    if(!lay&&!drawPlan.framed){drawPlan.framed=true;whenReady(()=>{setFollow(false);fitTo(planG.ll.concat(plan.pkg.target.approach||[]),0)})}
+    return;
+  }
   let anchor,hd;
   if(lay){if(!plan.anchor)return;anchor=plan.anchor;hd=plan.heading}
   else{if(!lastPos)return;anchor=lastPos;hd=heading!=null?heading:0}
@@ -1030,8 +1119,9 @@ function drawPlan(){
 }
 // while laying: pin a plan that waited for a direction, then follow progress along it
 function planFix(p){
-  if(!plan.anchor)return;
-  if(plan.heading==null){ // no compass: the first 10 m walked set the direction
+  if(plan.kind==='trial'){nearCheck(p);if(!lay)return}
+  else if(!plan.anchor)return;
+  if(plan.kind!=='trial'&&plan.heading==null){ // no compass: the first 10 m walked set the direction
     if(hav(plan.anchor,p)<10)return;
     const P=projector(plan.anchor),q=P(p);plan.heading=(Math.atan2(q[0],q[1])*180/Math.PI+360)%360;
     lay.plan=plan;store('gps-lay',JSON.stringify(lay));drawPlan();
@@ -1047,6 +1137,16 @@ function planFix(p){
 }
 // the banner while laying a plan: off the plan first, then the next article, then the next turn
 function planBanner(){
+  if(plan.kind==='trial'){
+    const n=nearCheck.cur;if(n){banner(T('nearTrack',n.no,Math.round(n.d)),'bad',null,'warn');return}
+    if(!lay){
+      const f=plan.pkg.target.pts[0],d=lastPos?hav(lastPos,f):null;if(d==null){banner('');return}
+      if(d<=8){banner(T('atFlag'),'ok',null,'flag');return}
+      const P=projector(lastPos),q=P(f),b=(Math.atan2(q[0],q[1])*180/Math.PI+360)%360;
+      let side='';if(heading!=null){const r=((b-heading)%360+540)%360-180;side=Math.abs(r)<30?T('dirAhead'):Math.abs(r)>150?T('dirBehind'):r>0?T('dirRight'):T('dirLeft')}
+      banner(T('toFlag',Math.round(d),side),'ok',null,'flag');return;
+    }
+  }
   if(!lay){banner(heading==null?T('planNoHeading'):'','',null,'compass');return}
   if(!planG){banner(T('planNoHeading'),'',null,'compass');return}
   const loc=planFix.loc;if(!loc){banner('');return}
@@ -1072,7 +1172,7 @@ function renderLay(){
   setBtn(sb,'art',T('markArt'),'btn tile art');sb.hidden=!lay;sb.disabled=!lastPos;
   const nb=$('ptNoteBtn');nb.hidden=!lay;setBtn(nb,'note',T('ptNoteBtn'));nb.disabled=!lastPos;
   const fb=$('foodBtn');fb.hidden=!lay;setBtn(fb,'food',T('markFood'));fb.disabled=!lastPos;$('screen').querySelector('.bottom').classList.add('three');
-  $('hintLine').textContent=plan?(lay?T('planHint'):T('planReady',plan.name,plan.total)):lay?T('layHint'):T('layReady');
+  $('hintLine').textContent=plan?(plan.kind==='trial'?(lay?T('trialHint'):T('trialReady',plan.pkg.target.layer)):lay?T('planHint'):T('planReady',plan.name,plan.total)):lay?T('layHint'):T('layReady');
   if(!lastPos)banner(T('waitGps'),'',null,'gps');else if(lastAcc>GOOD_ACC)banner(T('gpsWeak',lastAcc),'bad',null,'gps');else if(plan)planBanner();else banner('');
 }
 function layMain(){
@@ -1080,13 +1180,14 @@ function layMain(){
     if(!lastPos)return;
     lay={start:Date.now(),pts:[[lastPos[0],lastPos[1],Date.now()]],arts:[]};ev('lay_started',{from_plan:!!plan});
     // a plan is pinned here, pointing where the phone points (or, with no compass, where you walk first)
-    if(plan){plan.anchor=lastPos.slice();plan.heading=heading!=null?heading:null;lay.plan=plan;planKey='';planProg=0;if(plan.heading==null)toast(T('planNoHeading'))}
+    if(plan&&plan.kind==='trial'){lay.plan=plan;planKey='';planProg=0;trialMark('ls');setFollow(true)}
+    else if(plan){plan.anchor=lastPos.slice();plan.heading=heading!=null?heading:null;lay.plan=plan;planKey='';planProg=0;if(plan.heading==null)toast(T('planNoHeading'))}
     store('gps-lay',JSON.stringify(lay));drawLay();buzz(80);renderLay();return;
   }
   // finish: add the last position, then name and save
   if(lastPos&&hav(lay.pts[lay.pts.length-1],lastPos)>=1)lay.pts.push([lastPos[0],lastPos[1],Date.now()]);
   if(pathLen(lay.pts)<5){toast(T('tooShort'));return}
-  lay.end=Date.now();store('gps-lay',JSON.stringify(lay));
+  lay.end=Date.now();store('gps-lay',JSON.stringify(lay));trialMark('le');
   const m=Math.round(pathLen(lay.pts)),d=new Date(lay.start);
   const when=d.toLocaleDateString(lang==='he'?'he-IL':lang,{day:'numeric',month:'numeric'})+' '+d.toLocaleTimeString(lang==='he'?'he-IL':lang,{hour:'2-digit',minute:'2-digit'});
   $('nameIn').value=plan?`${plan.name} · ${when}`:T('defName',when);$('nameIn').dataset.def=$('nameIn').value;
@@ -1151,12 +1252,12 @@ $('saveForm').onsubmit=e=>{
   e.preventDefault();
   const name=$('nameIn').value.trim()||$('nameIn').placeholder||T('defName','');
   // what is saved is the track actually walked; the plan is kept only as a note of where it came from
-  const tr={id:'t'+Date.now().toString(36),name,start:lay.start,end:lay.end,pts:lay.pts,arts:lay.arts.map(a=>Object.assign({ll:a.ll,cum:a.cum,t:a.t},a.note?{note:a.note}:{})),runs:[],food:(lay.food||[]).map(f=>({ll:f.ll,cum:f.cum,t:f.t})),notes:(lay.notes||[]).map(n=>({ll:n.ll,cum:n.cum,t:n.t,text:n.text})),plan:plan?{code:plan.code,name:plan.name}:undefined};
+  const tr={id:'t'+Date.now().toString(36),name,start:lay.start,end:lay.end,pts:lay.pts,arts:lay.arts.map(a=>Object.assign({ll:a.ll,cum:a.cum,t:a.t},a.note?{note:a.note}:{})),runs:[],trial:plan&&plan.kind==='trial'?{id:plan.pkg.target.id,no:plan.pkg.target.no,level:plan.pkg.target.short}:undefined,food:(lay.food||[]).map(f=>({ll:f.ll,cum:f.cum,t:f.t})),notes:(lay.notes||[]).map(n=>({ll:n.ll,cum:n.cum,t:n.t,text:n.text})),plan:plan?{code:plan.code,name:plan.name}:undefined};
   ev('track_saved',{steps:steps(pathLen(tr.pts)),articles:tr.arts.length,articles_with_notes:tr.arts.filter(a=>a.note).length,food:tr.food.length,notes:tr.notes.length,minutes:Math.round((tr.end-tr.start)/60000),from_plan:!!tr.plan,renamed:name!==$('nameIn').dataset.def});
   const all=tracks();all.push(tr);saveTracks(all);drop('gps-lay');lay=null;plan=null;$('saveDlg').close();$('noteChip').hidden=true;
   stopGps();keepAwake(false);clearMap();toast(T('saved'));renderHome();
 };
-$('saveDiscard').onclick=async()=>{$('saveDlg').close();if(await ask(T('discardAsk'),T('discardYes'))){ev('track_discarded');drop('gps-lay');lay=null;plan=null;stopGps();keepAwake(false);clearMap();renderHome()}else $('saveDlg').showModal()};
+$('saveDiscard').onclick=async()=>{$('saveDlg').close();if(await ask(T('discardAsk'),T('discardYes'))){ev('track_discarded');trialMark('clear');drop('gps-lay');lay=null;plan=null;stopGps();keepAwake(false);clearMap();renderHome()}else $('saveDlg').showModal()};
 
 /* ---------- following ---------- */
 // state while tracking: {id,start,age,found:[],missed:[],path:[[lat,lng,t,dev]],prog}
@@ -1338,19 +1439,20 @@ $('mainBtn').onclick=()=>{if(mode==='lay')layMain();else if(mode==='view')showSu
 $('sideBtn').onclick=()=>{if(mode==='lay')layMark();else if(mode==='view'||mode==='preview')shareTrack(tr);else followSide()};
 
 /* ---------- settings ---------- */
-const DEF={alert:'vibrate',alertDist:10,lead:0,rotate:true,line:'thick',alT:true,alA:true,alF:true,alN:true,auto:true};
+const DEF={alert:'vibrate',alertDist:10,lead:0,rotate:true,line:'thick',alT:true,alA:true,alF:true,alN:true,auto:true,near:15};
 let cfg=(()=>{try{return Object.assign({},DEF,JSON.parse(load('gps-settings')||'{}'))}catch(e){return Object.assign({},DEF)}})();
 function fillSettings(){
   const dist=$('sAlertDist'),lead=$('sLead');
   dist.innerHTML=[5,10,15,20,30].map(v=>`<option value="${v}">${T('m',v)}</option>`).join('');
   lead.innerHTML=[0,5,10].map(v=>`<option value="${v}">${v?T('m',v):T('lead0')}</option>`).join('');
-  $('sAlert').value=cfg.alert;dist.value=cfg.alertDist;lead.value=cfg.lead;$('sRotate').checked=cfg.rotate;$('sLine').value=cfg.line;$('sAlT').checked=cfg.alT;$('sAlA').checked=cfg.alA;$('sAlF').checked=cfg.alF;$('sAlN').checked=cfg.alN;$('sAuto').checked=cfg.auto;$('sStats').checked=(()=>{try{return localStorage.getItem('trk-analytics')!=='off'}catch(e){return true}})();
+  $('sAlert').value=cfg.alert;dist.value=cfg.alertDist;lead.value=cfg.lead;$('sRotate').checked=cfg.rotate;$('sLine').value=cfg.line;$('sAlT').checked=cfg.alT;$('sAlA').checked=cfg.alA;$('sAlF').checked=cfg.alF;$('sAlN').checked=cfg.alN;$('sAuto').checked=cfg.auto;
+  $('sNear').innerHTML=[0,10,15,20,25,30,40].map(v=>`<option value="${v}">${v?T('m',v):T('nearOff')}</option>`).join('');$('sNear').value=String(cfg.near);$('sStats').checked=(()=>{try{return localStorage.getItem('trk-analytics')!=='off'}catch(e){return true}})();
 }
 function openSettings(){fillSettings();$('setDlg').showModal()}
 $('setBtnHome').onclick=openSettings;$('setBtn').onclick=openSettings;
 $('setForm').onsubmit=e=>{
   e.preventDefault();
-  cfg={alert:$('sAlert').value,alertDist:+$('sAlertDist').value,lead:+$('sLead').value,rotate:$('sRotate').checked,line:$('sLine').value,alT:$('sAlT').checked,alA:$('sAlA').checked,alF:$('sAlF').checked,alN:$('sAlN').checked,auto:$('sAuto').checked};restyleLines();
+  cfg={alert:$('sAlert').value,alertDist:+$('sAlertDist').value,lead:+$('sLead').value,rotate:$('sRotate').checked,line:$('sLine').value,alT:$('sAlT').checked,alA:$('sAlA').checked,alF:$('sAlF').checked,alN:$('sAlN').checked,near:+$('sNear').value,auto:$('sAuto').checked};restyleLines();
   store('gps-settings',JSON.stringify(cfg));$('setDlg').close();window.account&&account.enabled&&account.changed();
   try{localStorage.setItem('trk-analytics',$('sStats').checked?'on':'off')}catch(e){}
   ev('settings_saved',Object.assign({},cfg));
@@ -1368,7 +1470,7 @@ function say(text){
 // iPhones only speak after a tap; a silent line spoken from a tap unlocks speech for the run
 function primeVoice(){try{const s=window.speechSynthesis;if(s){const u=new SpeechSynthesisUtterance(' ');u.volume=0;s.speak(u)}}catch(e){}}
 function speechStop(){try{window.speechSynthesis&&window.speechSynthesis.cancel()}catch(e){}}
-function alertNow(how,text,kind){if(how==='vibrate')buzz(kind==='turn'?[450]:kind==='food'?[250,120,250]:kind==='note'?[60,60,60,60,60]:[120,80,120,80,120]);else if(how==='voice')say(text)}
+function alertNow(how,text,kind){if(how==='vibrate')buzz(kind==='turn'?[450]:kind==='food'?[250,120,250]:kind==='near'?[600,150,600]:kind==='note'?[60,60,60,60,60]:[120,80,120,80,120]);else if(how==='voice')say(text)}
 // each turn and each article is announced once, when the dog's point gets within the chosen distance
 function checkAlerts(){
   if(!run||cfg.alert==='none'||!curLoc||curLoc.d>OFF)return;
@@ -1461,7 +1563,18 @@ function checkPlan(){
   pl.code=code;pl.name=m[2]?decodeURIComponent(m[2]).slice(0,40):T('planDefault');pl.total=pl.legs.reduce((a,l)=>a+l.L,0);
   startLay(null,pl);return true;
 }
+function checkTrial(){
+  const m=/^#trial=(.+)$/.exec(location.hash);if(!m)return false;
+  try{history.replaceState(null,'',location.pathname+location.search)}catch(e){}
+  let pk=null;try{pk=JSON.parse(localStorage.getItem('trk-trial-field')||'null')}catch(e){}
+  if(!pk||!pk.target||pk.target.id!==decodeURIComponent(m[1])){toast(T('trialMissing'));return true}
+  if(draftLay()){toast(T('planBusy'));return true}
+  nearWarned={};drawPlan.framed=false;
+  startLay(null,{kind:'trial',pkg:pk,name:T('trialTrackName',pk.target.no,pk.target.short),total:pk.target.paces,step:pk.pace});
+  return true;
+}
 async function checkShared(){
+  if(checkTrial())return;
   if(checkPlan())return;
   const m=/^#share=([jz][A-Za-z0-9_-]+)$/.exec(location.hash);if(!m)return;
   try{history.replaceState(null,'',location.pathname+location.search)}catch(e){}

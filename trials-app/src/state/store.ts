@@ -7,6 +7,7 @@ import type { AnyPayload } from '../engine/share';
 import type { Actual, LevelKey, MapMode, Model, Pt, Settings, TrialState } from '../engine/types';
 import { fromLL, toLL, type LatLng } from './coords';
 import * as I from '../i18n';
+import { FIELD_KEY, fieldPackage } from './fieldlink';
 
 export type DrawMode = null | 'field' | 'path' | 'base' | 'calib';
 
@@ -620,6 +621,18 @@ export class Store {
   }
 
   // ---- backup ----
+  /** Open the field page with this track to lay, and the trial around it. */
+  layInField(id: string) {
+    const pkg = fieldPackage(this.st, this.M, id);
+    if (!pkg) return this.toast(I.t('הנחה בשטח זמינה כשהמסלולים מוצבים על המפה האמיתית.'));
+    ev('lay_in_field_from_trial', { level: pkg.target.short });
+    try {
+      localStorage.setItem(FIELD_KEY, JSON.stringify(pkg));
+    } catch {
+      return this.toast(I.t('השמירה בדפדפן נכשלה. השתמשו בגיבוי בלשונית ההגדרות.'));
+    }
+    location.href = '../gps.html#trial=' + encodeURIComponent(id);
+  }
   exportText() {
     ev('backup_exported');
     return JSON.stringify(this.st);

@@ -417,6 +417,7 @@ function Schedule() {
 
 function Cards() {
   const { st, M, tx } = useStore();
+  const onRealMap = st.map.mode === 'satellite';
   useEffect(() => {
     if (!tx.scrollCard || !st.ui.sel) return;
     const t = M.tracks.find((x) => x.id === st.ui.sel);
@@ -426,6 +427,7 @@ function Cards() {
   return (
     <>
       <div className="row"><button className="btn" type="button" onClick={() => store.copy(store.cardsText())}>{I.t('העתק את כל הכרטיסים')}</button></div>
+      {!onRealMap && <Note>{I.t('הנחה בשטח זמינה כשהמסלולים מוצבים על המפה האמיתית.')}</Note>}
       <Note>{I.t('כל כרטיס מיועד למניח העקבות או למוביל שמניח בעצמו. הכיוונים בפורמט מצפן: 0° צפון, 90° מזרח{0}.', st.map.mode !== 'satellite' ? I.t(' (בתמונה ובסכמה: צפון כלפי מעלה)') : '')}</Note>
       {M.tracks.slice().sort((a, b) => a.no - b.no).map((t) => (
         <div key={t.id} className={'card' + (st.ui.sel === t.id ? ' sel' : '')} id={'card-' + t.no}>
@@ -435,6 +437,7 @@ function Cards() {
             <span className="note mono">{fmt(t.layStart)}</span>
             <button className="btn sm" type="button" onClick={() => store.copy(trackCard(t, st.settings))}>{I.t('העתק')}</button>
             <button className="btn sm ghost" type="button" onClick={() => store.select(t.id)}>{I.t('הצג במפה')}</button>
+            <button className="btn sm pri" type="button" disabled={!onRealMap || !t.geo} title={!onRealMap ? I.t('הנחה בשטח זמינה כשהמסלולים מוצבים על המפה האמיתית.') : undefined} onClick={() => store.layInField(t.id)}>{I.t('הנח בשטח')}</button>
           </div>
           <pre>{trackCard(t, st.settings)}</pre>
         </div>
