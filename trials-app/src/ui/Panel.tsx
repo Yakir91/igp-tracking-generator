@@ -236,7 +236,7 @@ function FieldTab() {
           <label className="row note"><input type="checkbox" checked={st.ui.showRoutes} onChange={(e) => store.toggleRoutes(e.target.checked)} /> {I.t('הצג את כל נתיבי ההליכה')}</label>
         </div>
         {M.tracks.length > 0 && <Note>{I.t('{0} מתוך {1} מסלולים ממוקמים.', M.tracks.filter((t) => t.geo).length, M.tracks.length)}</Note>}
-        <Note>{I.t('מרווח של {0} מ׳ לפחות בין כל חלקי המסלולים, {1} מ׳ בין השביל לדגל ההתחלה, {2} מ׳ מגבול השטח ו-{3} מ׳ בין רגליים לא סמוכות של אותו מסלול.', s.sep, s.setback, s.edge, s.intraSep)}</Note>
+        <Note>{I.t('מרווח של {0} מ׳ לפחות בין כל חלקי המסלולים, {1} מ׳ בין השביל לדגל ההתחלה, {2} מ׳ מגבול השטח ו-{3} מ׳ בין צלעות לא סמוכות של אותו מסלול.', s.sep, s.setback, s.edge, s.intraSep)}</Note>
       </div>
     </>
   );
@@ -548,10 +548,10 @@ function SettingsTab() {
           {num('changeover', I.t('החלפה בין כלבים לשופט (דק׳)'), 1, 0)}
           {num('drawBuf', I.t('זמן להגרלה אחרי הנחה (דק׳)'), 1, 0)}
           {num('sep', I.t('מרחק מינימלי בין מסלולים (מ׳)'), 1, 5)}
-          {num('intraSep', I.t('מרחק בין רגליים לא סמוכות (מ׳)'), 1, 10)}
+          {num('intraSep', I.t('מרחק בין צלעות לא סמוכות (מ׳)'), 1, 10)}
           {num('edge', I.t('מרחק מגבול השטח (מ׳)'), 1, 0)}
           {num('walkBuf', I.t('מרחק בטיחות להולכים ממסלול (מ׳)'), 1, 3)}
-          {num('crossExt', I.t('המשך העקבה החוצה מעבר לרגל (מ׳)'), 1, 16)}
+          {num('crossExt', I.t('המשך העקבה החוצה מעבר לצלע (מ׳)'), 1, 16)}
           {num('crossClear', I.t('מרחק עקבה חוצה ממסלולים אחרים (מ׳)'), 1, 5)}
           {num('semiR', I.t('רדיוס חצי העיגול ב-FH 3 (מ׳)'), 1, 20)}
           {num('setback', I.t('מרחק דגל ההתחלה מהשביל (מ׳)'), 1, 5)}

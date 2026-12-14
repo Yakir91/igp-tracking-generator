@@ -15,7 +15,7 @@ export function compName(t: Track) {
 export function trackCard(t: Track, s: Settings): string {
   const g = t.geo, lv = t.lv;
   const out: string[] = [];
-  out.push(I.t('מסלול {0} · {1} ({2}) · {3} צעדים · {4} רגליים', t.no, lv.short, I.t(lv.heb), lv.paces, lv.legs));
+  out.push(I.t('מסלול {0} · {1} ({2}) · {3} צעדים · {4} צלעות', t.no, lv.short, I.t(lv.heb), lv.paces, lv.legs));
   out.push(I.t('נבחן: {0}', compName(t)));
   out.push(I.t('{0} · הנחה {1}', resName(t), rng(t.layStart, t.layEnd)));
   out.push(I.t('השהייה מינימלית {0} דק׳ · יציאת הכלב {1} · גיל המסלול ביציאה {2} דק׳ · זמן עבודה מרבי {3} דק׳', t.aging, fmt(t.start), Math.round(t.age), lv.work));
@@ -34,10 +34,10 @@ export function trackCard(t: Track, s: Settings): string {
       const c = g.corners[i - 1];
       out.push(I.t('  פינה {0}: {1} {2}', i, c.dir > 0 ? I.t('ימינה') : I.t('שמאלה'), c.acute ? I.t('· זווית חדה {0}°', c.interior) : '90°'));
     }
-    const arts = g.articles.filter((a) => legAtPace(g, a.pace) === i && a.pace < g.total).map((a) => I.t('חפץ {0} בצעד {1} של הרגל', a.n, a.pace - leg.start));
+    const arts = g.articles.filter((a) => legAtPace(g, a.pace) === i && a.pace < g.total).map((a) => I.t('חפץ {0} בצעד {1} של הצלע', a.n, a.pace - leg.start));
     if (leg.type === 'semi')
-      out.push(I.t('רגל {0} (חצי עיגול): {1} צעדים, רדיוס {2} מ׳, מתעקל {3}, יציאה בכיוון {4}° ({5})', i + 1, leg.paces, s.semiR, leg.dir! > 0 ? I.t('ימינה') : I.t('שמאלה'), Math.round(leg.bearing), dirName(leg.bearing)));
-    else out.push(I.t('רגל {0}: {1} צעדים · כיוון {2}° ({3})', i + 1, leg.paces, Math.round(leg.bearing), dirName(leg.bearing)) + (arts.length ? ' · ' + arts.join(', ') : ''));
+      out.push(I.t('צלע {0} (חצי עיגול): {1} צעדים, רדיוס {2} מ׳, מתעקל {3}, יציאה בכיוון {4}° ({5})', i + 1, leg.paces, s.semiR, leg.dir! > 0 ? I.t('ימינה') : I.t('שמאלה'), Math.round(leg.bearing), dirName(leg.bearing)));
+    else out.push(I.t('צלע {0}: {1} צעדים · כיוון {2}° ({3})', i + 1, leg.paces, Math.round(leg.bearing), dirName(leg.bearing)) + (arts.length ? ' · ' + arts.join(', ') : ''));
   });
   out.push(I.t('סיום: חפץ {0} בסוף המסלול (צעד {1}). להמשיך לפחות 10 צעדים ישר, בכיוון {2}°, ולצאת אל השביל.', lv.articles, g.total, Math.round(g.exitBearing)));
   out.push(I.t('אין להניח חפצים בטווח 20 צעדים לפני או אחרי פינה. הליכה רגילה, בלי גרירת רגליים.'));
@@ -55,8 +55,8 @@ export function crossCard(t: Track): string {
   out.push(I.t('  הנחה {0}, כ-30 דק׳ לפני יציאת הכלב ({1}).', tt ? rng(tt.s, tt.e) : '—', fmt(t.start)));
   if (r[0]) out.push(I.t('  הגעה: {0} לנקודה A, {1} מ׳ בנתיב המסומן, בלי לדרוך על מסלולים{2}.', t.crossFrom || I.t('מנקודת הכינוס'), Math.round(r[0].len), r[0].blocked ? I.t(' (⚠ לבדוק בשטח)') : ''));
   out.push(I.t('  מנקודה A: {0} צעדים בקו ישר בכיוון {1}° ({2}).', c.paces, Math.round(c.bearing), dirName(c.bearing)));
-  out.push(I.t('    בצעד {0} חוצים את רגל {1} (צעד {2} במסלול).', c.cx[0].atPace, c.cx[0].leg + 1, c.cx[0].pace));
-  out.push(I.t('    בצעד {0} חוצים את רגל {1} (צעד {2} במסלול).', c.cx[1].atPace, c.cx[1].leg + 1, c.cx[1].pace));
-  out.push(I.t('  מסיימים בנקודה B{0}. כל רגל נחצית פעם אחת בלבד.', r[1] ? I.t(' ויוצאים לשביל, {0} מ׳ בנתיב המסומן', Math.round(r[1].len)) : ''));
+  out.push(I.t('    בצעד {0} חוצים את צלע {1} (צעד {2} במסלול).', c.cx[0].atPace, c.cx[0].leg + 1, c.cx[0].pace));
+  out.push(I.t('    בצעד {0} חוצים את צלע {1} (צעד {2} במסלול).', c.cx[1].atPace, c.cx[1].leg + 1, c.cx[1].pace));
+  out.push(I.t('  מסיימים בנקודה B{0}. כל צלע נחצית פעם אחת בלבד.', r[1] ? I.t(' ויוצאים לשביל, {0} מ׳ בנתיב המסומן', Math.round(r[1].len)) : ''));
   return out.join('\n');
 }
