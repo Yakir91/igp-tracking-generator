@@ -54,8 +54,8 @@ jobs:
           cp -r vendor _site/vendor
           cp sw.js manifest.webmanifest _site/
           cp -r icons _site/icons
-          node tools/build-sw.mjs _site "$GITHUB_SHA"
           cp -r trials-app/dist/. _site/trials/
+          node tools/build-sw.mjs _site "$GITHUB_SHA"
       - uses: actions/upload-pages-artifact@v3
         if: github.ref == 'refs/heads/main'
         with:
