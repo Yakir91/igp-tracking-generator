@@ -4,6 +4,9 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>מסלול בשטח</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<meta name="theme-color" content="#1D4A33">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Hebrew:wght@400;500;600;700&display=swap">
 <link rel="stylesheet" href="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.css">
@@ -187,6 +190,9 @@ dialog textarea{resize:vertical;min-height:84px}
 .qnotes button{min-height:40px;border:1.5px solid var(--line);background:var(--paper);color:var(--ink);border-radius:999px;padding:6px 14px;font-weight:500;font-size:15px}
 .setgrid{display:flex;flex-direction:column;gap:14px}
 .setgrid .row{display:grid;grid-template-columns:1fr 1fr;gap:10px;align-items:end}
+dialog .offbox{display:flex;flex-direction:column;gap:6px;padding:12px 0;border-top:1.5px solid var(--line);border-bottom:1.5px solid var(--line)}
+dialog .offbox .offh{font-weight:600}dialog .offbox p{margin:0}dialog .offinfo{font-weight:600;color:var(--ink)}
+dialog .offacts{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px}
 dialog label.chk{flex-direction:row;align-items:center;gap:12px;font-weight:500;min-height:40px}
 dialog label.chk input{width:24px;height:24px;min-height:0;flex:none;accent-color:var(--forest)}
 .chkrow{display:grid;grid-template-columns:1fr 1fr;gap:2px 14px;padding:10px 12px;border:1.5px solid var(--line);border-radius:var(--r-btn)}
@@ -363,6 +369,12 @@ body:has(#screen:not([hidden])) .toast{bottom:auto;top:calc(250px + env(safe-are
       <label for="sNear"><span data-i18n="setNear"></span><select id="sNear"></select></label>
       <label class="chk" for="sStats"><input type="checkbox" id="sStats"><span data-i18n="setStats"></span></label>
       <label class="chk" for="sAuto"><input type="checkbox" id="sAuto"><span data-i18n="setAuto"></span></label>
+      <div class="offbox"><span class="offh" data-i18n="offTitle"></span>
+        <p class="small" data-i18n="offNote"></p>
+        <p class="small offinfo" id="offInfo"></p>
+        <p class="small" id="offNeed" data-i18n="offNeedMap"></p>
+        <div class="offacts"><button type="button" class="btn ghost" id="offSave"></button><button type="button" class="btn ghost" id="offClear" data-i18n="offClear"></button></div>
+      </div>
       <label for="sLead"><span data-i18n="setLead"></span><select id="sLead"></select></label>
       <p class="small" data-i18n="leadNote"></p>
       <label for="sLine"><span data-i18n="setLine"></span><select id="sLine"><option value="thin" data-i18n="lineThin"></option><option value="medium" data-i18n="lineMed"></option><option value="thick" data-i18n="lineThick"></option></select></label>
@@ -425,7 +437,7 @@ he:{
   quickNotes:['בעשב גבוה','ליד שיח','על שביל','ליד עמוד','בשקע','במעבר בין שטחים'],
   legSteps:s=>`${s} צ'`,ofSteps:s=>`מתוך ${s}`,
   stepsU:'צעדים',trialBase:'כינוס',trialTrackNo:n=>`מסלול ${n}`,trialTrackName:(n,s)=>`מסלול ${n} · ${s}`,
-  nearTrack:(n,m)=>`זהירות: מסלול ${n} במרחק ${m} מ'`,setNear:'התראה כשמתקרבים למסלול אחר (מבחנים)',nearOff:'כבוי',
+  nearTrack:(n,m)=>`זהירות: מסלול ${n} במרחק ${m} מ'`,setNear:'התראה כשמתקרבים למסלול אחר (מבחנים)',offTitle:'מפה בלי קליטה',offNote:'שמרו מראש את תצלום האוויר של השטח, כדי שהמפה תופיע גם בלי קליטה. מה שכבר ראיתם על המפה נשמר גם הוא, ובמבחן שטח המבחן נשמר לבד.',offSave:'שמירת האזור שעל המסך',offSaving:(a,b)=>`שומר… ${a} מתוך ${b}`,offNone:'עוד לא נשמרו אזורים.',offHave:(n,mb)=>`${n===1?'נשמר אזור אחד':'נשמרו '+n+' אזורים'} · \u2066${mb} MB\u2069`,offClear:'מחיקת המפות השמורות',offClearAsk:'למחוק את כל המפות השמורות מהטלפון? אפשר לשמור אותן שוב כשיש קליטה.',offNeedMap:'כדי לבחור אזור, פתחו קודם את המפה (הנחה או מעקב) והזיזו אותה אל השטח.',offBig:'האזור גדול מדי לשמירה. התקרבו לשטח עצמו ונסו שוב.',offDone:n=>`האזור נשמר (${n} חלקי מפה). המפה תופיע גם בלי קליטה.`,offTrialDone:'מפת שטח המבחן נשמרה לשימוש בלי קליטה.',offNoNet:'צריך קליטה כדי לשמור אזור. נסו שוב כשיש.',offFail:'השמירה לא הצליחה בדפדפן הזה.',nearOff:'כבוי',
   toFlag:(m,s)=>`דגל ההתחלה בעוד ${m} מ'${s?', '+s:''}`,atFlag:'אתה בדגל ההתחלה. לחץ "התחל הנחה".',dirAhead:'לפניך',dirBehind:'מאחוריך',dirRight:'מימין',dirLeft:'משמאל',
   trialReady:who=>`${who}. המסלול מסומן בצהוב במקומו בשטח, המסלולים האחרים מסביב: מלאים אם כבר הונחו, חיוורים אם עוד יונחו. לך לדגל ולחץ "התחל הנחה".`,
   trialHint:'לך לאורך הקו הצהוב. אם תתקרב למסלול אחר תקבל התראה. שעת ההתחלה והסיום נרשמות במבחן.',trialMissing:'פרטי המסלול מהמבחן לא נמצאו. פתחו שוב "הנח בשטח" מכרטיס המסלול.',setStats:'שלח נתוני שימוש אנונימיים (בלי מיקום ובלי שמות) כדי לעזור לשפר את האפליקציה',ptNoteBtn:'הערה',ptNoteTitle:'הערה במקום הזה',ptNoteSaved:'ההערה נשמרה במסלול',ptNoteDel:'ההערה נמחקה',nearNote:m=>`הערה בעוד כ-${m} מ'`,sayNote:m=>`הערה בעוד ${m} מטר`,alNotes:'הערות',
@@ -501,7 +513,7 @@ en:{
   quickNotes:['In tall grass','By a bush','On a path','By a pole','In a dip','At a cover change'],
   legSteps:s=>`${s} st`,ofSteps:s=>`of ${s}`,
   stepsU:'steps',trialBase:'Assembly',trialTrackNo:n=>`Track ${n}`,trialTrackName:(n,s)=>`Track ${n} · ${s}`,
-  nearTrack:(n,m)=>`Careful: track ${n} is ${m} m away`,setNear:'Alert when close to another track (trials)',nearOff:'Off',
+  nearTrack:(n,m)=>`Careful: track ${n} is ${m} m away`,setNear:'Alert when close to another track (trials)',offTitle:'Map without signal',offNote:'Save the satellite photo of the field ahead of time, so the map shows even with no signal. What you have already seen on the map is kept too, and a trial\'s field is saved by itself.',offSave:'Save the area on the screen',offSaving:(a,b)=>`Saving… ${a} of ${b}`,offNone:'No areas saved yet.',offHave:(n,mb)=>`${n===1?'1 area saved':n+' areas saved'} · \u2066${mb} MB\u2069`,offClear:'Delete saved maps',offClearAsk:'Delete all saved maps from this phone? You can save them again when you have signal.',offNeedMap:'To pick an area, first open the map (laying or tracking) and move it to the field.',offBig:'The area is too big to save. Zoom in to the field itself and try again.',offDone:n=>`Area saved (${n} map pieces). The map will show without signal.`,offTrialDone:'The trial field\'s map is saved for use without signal.',offNoNet:'Saving an area needs signal. Try again when you have it.',offFail:'Saving did not work in this browser.',nearOff:'Off',
   toFlag:(m,s)=>`Start flag in ${m} m${s?', '+s:''}`,atFlag:'You are at the start flag. Tap "Start laying".',dirAhead:'ahead',dirBehind:'behind you',dirRight:'to your right',dirLeft:'to your left',
   trialReady:who=>`${who}. The track is shown in yellow in its place in the field, the other tracks around it: solid if already laid, faint if still to be laid. Walk to the flag and tap "Start laying".`,
   trialHint:'Walk along the yellow line. You get an alert if you come close to another track. Start and finish times are recorded in the trial.',trialMissing:'The track details from the trial were not found. Open "Lay in the field" again from the track card.',setStats:'Send anonymous usage data (no location, no names) to help improve the app',ptNoteBtn:'Note',ptNoteTitle:'Note at this spot',ptNoteSaved:'Note saved on the track',ptNoteDel:'Note deleted',nearNote:m=>`Note in about ${m} m`,sayNote:m=>`Note in ${m} meters`,alNotes:'Notes',
@@ -577,7 +589,7 @@ de:{
   quickNotes:['Im hohen Gras','Am Busch','Auf einem Weg','Am Pfosten','In einer Senke','Am Bewuchswechsel'],
   legSteps:s=>`${s} Schr.`,ofSteps:s=>`von ${s}`,
   stepsU:'Schr.',trialBase:'Sammelpunkt',trialTrackNo:n=>`Fährte ${n}`,trialTrackName:(n,s)=>`Fährte ${n} · ${s}`,
-  nearTrack:(n,m)=>`Achtung: Fährte ${n} ist ${m} m entfernt`,setNear:'Hinweis bei Nähe zu einer anderen Fährte (Prüfungen)',nearOff:'Aus',
+  nearTrack:(n,m)=>`Achtung: Fährte ${n} ist ${m} m entfernt`,setNear:'Hinweis bei Nähe zu einer anderen Fährte (Prüfungen)',offTitle:'Karte ohne Empfang',offNote:'Speichere das Luftbild des Geländes vorher, damit die Karte auch ohne Empfang erscheint. Was du schon auf der Karte gesehen hast, bleibt ebenfalls gespeichert, und das Prüfungsgelände wird von selbst gespeichert.',offSave:'Bereich auf dem Bildschirm speichern',offSaving:(a,b)=>`Speichere… ${a} von ${b}`,offNone:'Noch keine Bereiche gespeichert.',offHave:(n,mb)=>`${n===1?'1 Bereich gespeichert':n+' Bereiche gespeichert'} · \u2066${mb} MB\u2069`,offClear:'Gespeicherte Karten löschen',offClearAsk:'Alle gespeicherten Karten von diesem Handy löschen? Du kannst sie mit Empfang wieder speichern.',offNeedMap:'Um einen Bereich zu wählen, öffne zuerst die Karte (Legen oder Verfolgen) und schiebe sie zum Gelände.',offBig:'Der Bereich ist zu groß zum Speichern. Zoome näher an das Gelände und versuche es erneut.',offDone:n=>`Bereich gespeichert (${n} Kartenteile). Die Karte erscheint auch ohne Empfang.`,offTrialDone:'Die Karte des Prüfungsgeländes ist für die Nutzung ohne Empfang gespeichert.',offNoNet:'Zum Speichern braucht es Empfang. Versuche es erneut, wenn du welchen hast.',offFail:'Speichern hat in diesem Browser nicht funktioniert.',nearOff:'Aus',
   toFlag:(m,s)=>`Abgangsschild in ${m} m${s?', '+s:''}`,atFlag:'Du stehst am Abgangsschild. Tippe auf „Legen starten“.',dirAhead:'vor dir',dirBehind:'hinter dir',dirRight:'rechts von dir',dirLeft:'links von dir',
   trialReady:who=>`${who}. Die Fährte ist gelb an ihrem Platz im Gelände eingezeichnet, die anderen Fährten ringsum: kräftig, wenn schon gelegt, blass, wenn sie noch gelegt werden. Geh zum Schild und tippe auf „Legen starten“.`,
   trialHint:'Geh entlang der gelben Linie. Kommst du einer anderen Fährte nahe, bekommst du einen Hinweis. Beginn und Ende werden in der Prüfung erfasst.',trialMissing:'Die Fährtendaten aus der Prüfung wurden nicht gefunden. Öffne „Im Gelände legen“ erneut von der Fährtenkarte.',setStats:'Anonyme Nutzungsdaten senden (ohne Standort und Namen), um die App zu verbessern',ptNoteBtn:'Notiz',ptNoteTitle:'Notiz an dieser Stelle',ptNoteSaved:'Notiz auf der Fährte gespeichert',ptNoteDel:'Notiz gelöscht',nearNote:m=>`Notiz in ca. ${m} m`,sayNote:m=>`Notiz in ${m} Metern`,alNotes:'Notizen',
@@ -814,13 +826,70 @@ function ensureMap(){
   box.addEventListener('touchstart',fingers,{passive:true});box.addEventListener('touchend',fingers,{passive:true});box.addEventListener('touchcancel',fingers,{passive:true});
   syncRotBtn();requestAnimationFrame(frame);
 }
+/* ---------- the map with no signal ----------
+   The offline worker (sw.js) keeps every map tile once it has been seen. Here a whole area is saved on purpose:
+   the satellite photo of what is on the screen (or of a trial's field), from zoom 15 to the closest Esri has there.
+   Street-map tiles are not downloaded in bulk: OpenStreetMap's rules allow only tiles that were looked at. */
+const TILE_CACHE='trk-tiles-saved',TILE_CAP=3000;
+function offAreas(){try{return JSON.parse(localStorage.getItem('gps-offline')||'[]')}catch(e){return[]}}
+async function bestZoomAt(lng,lat){
+  const key=tileXY(lng,lat,14).join('/');if(satSeen[key])return satSeen[key];
+  let best=16;try{for(const z of [19,18,17]){if(await hasTile(z,lng,lat)){best=z;break}}}catch(e){return 17}
+  satSeen[key]=best;try{localStorage.setItem('gps-satmax',JSON.stringify(satSeen))}catch(e){}return best;
+}
+function areaTiles(b,z0,z1){ // b = [west, south, east, north]
+  const out=[];for(let z=z0;z<=z1;z++){const [x0,y0]=tileXY(b[0],b[3],z),[x1,y1]=tileXY(b[2],b[1],z);
+    for(let x=x0;x<=x1;x++)for(let y=y0;y<=y1;y++){out.push(`${SAT_URL}/tile/${z}/${y}/${x}`);if(out.length>TILE_CAP)return out}}
+  return out;
+}
+let offBusy=false;
+async function saveArea(b,tag,progress){
+  if(!('caches' in window))throw new Error('nocache');
+  if(!navigator.onLine)throw new Error('offline');
+  const best=await bestZoomAt((b[0]+b[2])/2,(b[1]+b[3])/2),urls=areaTiles(b,15,best);
+  if(urls.length>TILE_CAP)throw new Error('big');
+  offBusy=true;const c=await caches.open(TILE_CACHE);let done=0,bytes=0,failed=0,i=0;
+  const work=async()=>{while(i<urls.length){const u=urls[i++];
+    try{let r=await c.match(u,{ignoreVary:true});if(!r){r=await fetch(u,{mode:'cors'});if(!r.ok)throw 0;bytes+=(await r.clone().blob()).size;await c.put(u,r)}}
+    catch(e){failed++}
+    done++;progress&&progress(done,urls.length)}};
+  try{await Promise.all(Array.from({length:6},work))}finally{offBusy=false}
+  if(failed>urls.length/4)throw new Error('offline');
+  const all=offAreas().filter(a=>!tag||a.tag!==tag);all.push({b,z:[15,best],n:urls.length,kb:Math.round(bytes/1024),at:Date.now(),tag:tag||null});
+  try{localStorage.setItem('gps-offline',JSON.stringify(all))}catch(e){}
+  ev('offline_area_saved',{tiles:urls.length,kb:Math.round(bytes/1024),trial:!!tag});
+  return urls.length;
+}
+function offErr(e){return T(e&&e.message==='big'?'offBig':e&&e.message==='offline'?'offNoNet':'offFail')}
+function boundsOf(pts,pad){ // pts: [lat,lng]; pad in meters
+  let s=90,w=180,n=-90,e=-180;pts.forEach(p=>{s=Math.min(s,p[0]);n=Math.max(n,p[0]);w=Math.min(w,p[1]);e=Math.max(e,p[1])});
+  const dLat=pad/111320,dLng=pad/(111320*Math.cos((s+n)/2*Math.PI/180));return[w-dLng,s-dLat,e+dLng,n+dLat];
+}
+// a trial's field is saved by itself when it opens with signal, once per trial and track
+function trialPoints(o,out=[]){
+  if(Array.isArray(o)){if(o.length===2&&typeof o[0]==='number'&&typeof o[1]==='number'&&Math.abs(o[0])<=90&&Math.abs(o[1])<=180)out.push(o);else o.forEach(x=>trialPoints(x,out))}
+  else if(o&&typeof o==='object')Object.values(o).forEach(x=>trialPoints(x,out));
+  return out;
+}
+async function saveTrialArea(pk){
+  const tag='trial:'+(pk.trial&&pk.trial.date)+':'+pk.target.id;
+  if(!navigator.onLine||offBusy||offAreas().some(a=>a.tag===tag))return;
+  const pts=trialPoints([pk.target.pts,pk.target.approach,pk.tracks,pk.fields,pk.paths,pk.base]);if(pts.length<2)return;
+  try{await saveArea(boundsOf(pts,80),tag);toast(T('offTrialDone'))}catch(e){}
+}
+function fillOffline(){
+  const a=offAreas(),kb=a.reduce((s,x)=>s+(x.kb||0),0),onMap=!!(map&&mode&&!$('screen').hidden);
+  $('offInfo').textContent=a.length?T('offHave',a.length,(kb/1024).toFixed(kb<1024*10?1:0)):T('offNone');
+  $('offSave').disabled=!onMap||offBusy;$('offClear').hidden=!a.length;$('offNeed').hidden=onMap;
+  if(!offBusy)$('offSave').textContent=T('offSave');
+}
 function setFollow(v){follow=v;$('followBtn').setAttribute('aria-pressed',String(v))}
 $('followBtn').onclick=()=>setFollow(!follow);
 /* Esri has no close-up photos in some areas and sends a grey "Map data not yet available" picture instead.
    Ask Esri which is the closest zoom it really has around here, and stop the satellite layer there:
    beyond it the map keeps enlarging the last real photo instead of showing the grey picture. */
 const SAT_URL='https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer';
-let satMax=19;const satSeen={};
+let satMax=19;const satSeen=(()=>{try{return JSON.parse(localStorage.getItem('gps-satmax')||'{}')}catch(e){return{}}})();
 function tileXY(lng,lat,z){const n=2**z,r=lat*Math.PI/180;return[Math.floor((lng+180)/360*n),Math.floor((1-Math.log(Math.tan(r)+1/Math.cos(r))/Math.PI)/2*n)]}
 async function hasTile(z,lng,lat){
   const [x,y]=tileXY(lng,lat,z);
@@ -832,8 +901,9 @@ async function checkSatZoom(){
   const c=map.getCenter(),key=tileXY(c.lng,c.lat,14).join('/');
   if(!(key in satSeen)){
     satSeen[key]=null;let best=16;
-    try{for(const z of [19,18,17]){if(await hasTile(z,c.lng,c.lat)){best=z;break}}}catch(e){best=17} // no answer from Esri: a safe limit
-    satSeen[key]=best;
+    try{for(const z of [19,18,17]){if(await hasTile(z,c.lng,c.lat)){best=z;break}}}
+    catch(e){if(!navigator.onLine){delete satSeen[key];return}best=17} // no signal: keep the limit as it is; no answer from Esri: a safe limit
+    satSeen[key]=best;try{localStorage.setItem('gps-satmax',JSON.stringify(satSeen))}catch(e){}
   }
   const want=satSeen[key];if(want==null||want===satMax)return;
   satMax=want;
@@ -1448,7 +1518,15 @@ function fillSettings(){
   $('sAlert').value=cfg.alert;dist.value=cfg.alertDist;lead.value=cfg.lead;$('sRotate').checked=cfg.rotate;$('sLine').value=cfg.line;$('sAlT').checked=cfg.alT;$('sAlA').checked=cfg.alA;$('sAlF').checked=cfg.alF;$('sAlN').checked=cfg.alN;$('sAuto').checked=cfg.auto;
   $('sNear').innerHTML=[0,10,15,20,25,30,40].map(v=>`<option value="${v}">${v?T('m',v):T('nearOff')}</option>`).join('');$('sNear').value=String(cfg.near);$('sStats').checked=(()=>{try{return localStorage.getItem('trk-analytics')!=='off'}catch(e){return true}})();
 }
-function openSettings(){fillSettings();$('setDlg').showModal()}
+function openSettings(){fillSettings();fillOffline();$('setDlg').showModal()}
+$('offSave').onclick=async()=>{
+  const bb=map.getBounds(),b=[bb.getWest(),bb.getSouth(),bb.getEast(),bb.getNorth()],btn=$('offSave');
+  btn.disabled=true;
+  try{const n=await saveArea(b,null,(d,t)=>{btn.textContent=T('offSaving',d,t)});toast(T('offDone',n))}
+  catch(e){toast(offErr(e))}
+  fillOffline();
+};
+$('offClear').onclick=async()=>{if(!await ask(T('offClearAsk'),T('offClear')))return;try{await caches.delete(TILE_CACHE)}catch(e){}try{localStorage.removeItem('gps-offline')}catch(e){}ev('offline_cleared');fillOffline()};
 $('setBtnHome').onclick=openSettings;$('setBtn').onclick=openSettings;
 $('setForm').onsubmit=e=>{
   e.preventDefault();
@@ -1571,6 +1649,7 @@ function checkTrial(){
   if(draftLay()){toast(T('planBusy'));return true}
   nearWarned={};drawPlan.framed=false;
   startLay(null,{kind:'trial',pkg:pk,name:T('trialTrackName',pk.target.no,pk.target.short),total:pk.target.paces,step:pk.pace});
+  setTimeout(()=>saveTrialArea(pk),1500);
   return true;
 }
 async function checkShared(){

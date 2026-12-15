@@ -1,0 +1,24 @@
+{
+  "name": "אפליקציית הגישוש",
+  "short_name": "גישוש",
+  "description": "מחולל מסלולי גישוש, מסלול בשטח עם GPS וניהול מבחנים",
+  "lang": "he",
+  "dir": "rtl",
+  "start_url": "./gps.html?source=app",
+  "scope": "./",
+  "id": "./gps.html",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#ECEFEA",
+  "theme_color": "#1D4A33",
+  "icons": [
+    { "src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ],
+  "shortcuts": [
+    { "name": "מסלול בשטח", "url": "./gps.html" },
+    { "name": "מחולל מסלולים", "url": "./index.html" },
+    { "name": "מבחנים", "url": "./trials/" }
+  ]
+}

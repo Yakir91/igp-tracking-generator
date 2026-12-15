@@ -52,6 +52,9 @@ jobs:
           mkdir -p _site/trials
           cp index.html gps.html privacy.html analytics.js appnav.js account.js _site/
           cp -r vendor _site/vendor
+          cp sw.js manifest.webmanifest _site/
+          cp -r icons _site/icons
+          node tools/build-sw.mjs _site "$GITHUB_SHA"
           cp -r trials-app/dist/. _site/trials/
       - uses: actions/upload-pages-artifact@v3
         if: github.ref == 'refs/heads/main'
