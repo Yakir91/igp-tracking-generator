@@ -191,6 +191,8 @@ export interface TrialState {
   /** Seed of the last track placement (reproduces st.geo). */
   genSeed?: number;
   ui: UiState;
+  /** Set while this trial is shared live (supabase live_trials). */
+  share?: { id: string; owner: boolean; v: number };
 }
 
 export interface Route {

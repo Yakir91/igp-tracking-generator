@@ -24,6 +24,7 @@ export function App() {
     <div className="app" dir={I.dir} lang={I.lang}>
       <Header />
       {tx.incoming && <ShareBanner />}
+      {tx.liveInvite && <LiveBanner />}
       <Kpis />
       <div className="main">
         <Panel />
@@ -70,6 +71,7 @@ function Header() {
         <button className={'btn live' + (st.live ? ' on' : '')} type="button" onClick={() => store.toggleLive()}>
           {st.live ? I.t('מצב חי פעיל') : I.t('הפעל מצב חי')}
         </button>
+        <LivePill />
         <Clock />
         <label className="fld">
           {I.t('שפה')}
@@ -90,6 +92,30 @@ function StartInput({ value }: { value: string }) {
   useEffect(() => setV(value), [value]);
   const commit = () => { if (v && v !== value) store.setStart(v); };
   return <input type="time" aria-label={I.t('תחילת הנחת עקבות')} value={v} onChange={(e) => setV(e.target.value)} onBlur={commit} onKeyDown={(e) => { if (e.key === 'Enter') commit(); }} />;
+}
+
+function LiveBanner() {
+  return (
+    <section className="share-in" data-testid="live-banner">
+      <span>{I.t('הוזמנתם למבחן משותף בזמן אמת: תראו את המסלולים של המארגן, וכל זמן הנחה שנרשם אצלכם או אצל מניחים אחרים יופיע אצל כולם. המבחן יחליף את המבחן שפתוח עכשיו במכשיר הזה.')}</span>
+      <span className="row">
+        <button className="btn pri" type="button" onClick={() => store.acceptLive()}>{I.t('הצטרף למבחן')}</button>
+        <button className="btn" type="button" onClick={() => store.rejectLive()}>{I.t('השאר את שלי')}</button>
+      </span>
+    </section>
+  );
+}
+
+export function LivePill() {
+  const { st, tx } = useStore();
+  if (!st.share) return null;
+  const bad = tx.liveErr || (typeof navigator !== 'undefined' && !navigator.onLine);
+  return (
+    <span className={'pill livesync' + (bad ? ' warn' : ' ok')} role="status" data-testid="live-pill"
+      title={bad ? I.t('אין חיבור כרגע. זמנים שנרשמים נשמרים במכשיר ויישלחו כשיחזור החיבור.') : I.t('מסונכרן עם כל המשתתפים')}>
+      {bad ? I.t('בזמן אמת: אין חיבור') : I.t('בזמן אמת')}
+    </span>
+  );
 }
 
 function ShareBanner() {

@@ -6,6 +6,7 @@ import { pathLen, polyArea } from '../engine/geometry';
 import type { LevelKey, MapMode, Settings } from '../engine/types';
 import { hm } from '../engine/util';
 import { store } from '../state/store';
+import { liveUrl } from '../state/live';
 import { ArmButton, LevelSelect, LvTag, Note, NumInput, useStore } from './common';
 import * as I from '../i18n';
 import { tj } from './tj';
@@ -33,7 +34,7 @@ export function Panel() {
         {tab === 'sched' && <Schedule />}
         {tab === 'cards' && <Cards />}
         {tab === 'live' && <Live />}
-        {tab === 'share' && <Share />}
+        {tab === 'share' && <><LiveShare /><Share /></>}
         {tab === 'set' && <SettingsTab />}
       </div>
     </aside>
@@ -435,6 +436,11 @@ function Cards() {
             <LvTag k={t.level} />
             <b>{I.t('מסלול {0}', t.no)}</b>
             <span className="note mono">{fmt(t.layStart)}</span>
+            {t.act.ls != null && (
+              <span className={'pill ' + (t.act.le != null ? 'ok' : 'warn')} data-testid={'laystate-' + t.no}>
+                {t.act.le != null ? I.t('הונח') : I.t('בהנחה')}{(t.act as { by?: string }).by ? ' · ' + I.t('מניח: {0}', (t.act as { by?: string }).by!) : ''}
+              </span>
+            )}
             <button className="btn sm" type="button" onClick={() => store.copy(trackCard(t, st.settings))}>{I.t('העתק')}</button>
             <button className="btn sm ghost" type="button" onClick={() => store.select(t.id)}>{I.t('הצג במפה')}</button>
             <button className="btn sm pri" type="button" disabled={!onRealMap || !t.geo} title={!onRealMap ? I.t('הנחה בשטח זמינה כשהמסלולים מוצבים על המפה האמיתית.') : undefined} onClick={() => store.layInField(t.id)}>{I.t('הנח בשטח')}</button>
@@ -479,6 +485,40 @@ function Live() {
       }) : <Note>{I.t('אין אירועים פתוחים.')}</Note>}
       <div className="row"><ArmButton className="btn sm" label={I.t('מחק את כל הרישומים בפועל')} armedLabel={I.t('לחצו שוב לאישור')} onConfirm={() => store.resetActuals()} /></div>
     </>
+  );
+}
+
+function LiveShare() {
+  const { st, tx } = useStore();
+  const sh = st.share;
+  const ta = useRef<HTMLTextAreaElement>(null);
+  const url = sh ? liveUrl(sh.id) : '';
+  const ago = tx.liveAt ? Math.max(0, Math.round((Date.now() - tx.liveAt) / 1000)) : null;
+  return (
+    <div className="box" data-testid="live-share">
+      <h4>{I.t('שיתוף בזמן אמת')}</h4>
+      {!sh && (
+        <>
+          <Note>{I.t('לעבודה עם כמה מניחים: כל מי שפותח את הקישור (מחובר לחשבון) רואה את המבחן שלכם, וזמני ההנחה שנרשמים אצל כל אחד, גם מ"הנח בשטח", מגיעים לכולם תוך שניות. שינויים שלכם בפריסה מגיעים אליהם לבד.')}</Note>
+          <div className="row"><button className="btn pri" type="button" onClick={() => store.startLive()}>{I.t('התחל שיתוף בזמן אמת')}</button></div>
+        </>
+      )}
+      {sh && (
+        <>
+          <Note>{sh.owner
+            ? I.t('המבחן משותף. שלחו את הקישור למניחים; מי שפותח אותו מצטרף.')
+            : I.t('אתם מחוברים למבחן של המארגן. זמנים שנרשמים כאן ובשטח מגיעים לכולם, ושינויי פריסה מגיעים מהמארגן.')}</Note>
+          <Note>{tx.liveErr ? I.t('אין חיבור כרגע. זמנים שנרשמים נשמרים במכשיר ויישלחו כשיחזור החיבור.')
+            : ago != null ? I.t('עודכן לפני {0} שניות.', ago) : I.t('מתחבר…')}</Note>
+          <div className="row">
+            <button className="btn" type="button" onClick={async () => { if (!(await store.copy(url))) { ta.current?.focus(); ta.current?.select(); } }}>{I.t('העתק')}</button>
+            {'share' in navigator && <button className="btn" type="button" onClick={() => navigator.share({ title: I.t('מבחן גישוש'), url }).catch(() => {})}>{I.t('שלח…')}</button>}
+            <ArmButton className="btn" label={sh.owner ? I.t('סיים את השיתוף') : I.t('התנתק מהשיתוף')} armedLabel={I.t('לחצו שוב לאישור')} onConfirm={() => store.stopLive()} />
+          </div>
+          <textarea ref={ta} readOnly aria-label={I.t('קישור לשיתוף בזמן אמת')} value={url} rows={2} />
+        </>
+      )}
+    </div>
   );
 }
 

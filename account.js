@@ -225,6 +225,8 @@
   }
   function flushSoon(ms){clearTimeout(timer);timer=setTimeout(function(){sync('change')},ms==null?4000:ms)}
   A.changed=function(){if(A.user)flushSoon()};
+  // the signed-in Supabase client, for live trials (trials app and field page)
+  A.client=function(){return A.user?lib():Promise.reject(new Error('signed-out'))};
   A.syncNow=function(){sync('button')};
   setInterval(function(){if(A.user&&document.visibilityState==='visible')sync('timer')},120000);
   document.addEventListener('visibilitychange',function(){if(!A.user)return;if(document.visibilityState==='visible')sync('back');else sync('unload')});

@@ -8,6 +8,10 @@ import type { Actual, LevelKey, MapMode, Model, Pt, Settings, TrialState } from 
 import { fromLL, toLL, type LatLng } from './coords';
 import * as I from '../i18n';
 import { FIELD_KEY, fieldPackage } from './fieldlink';
+import { shareBody } from '../engine/share';
+import {
+  account, createLive, endLive, fetchLive, flushMarks, joinLive, LIVE_POLL_MS, liveHash, liveReady, newLiveId, pushState, queueMark, waitForAccount, withPending,
+} from './live';
 
 export type DrawMode = null | 'field' | 'path' | 'base' | 'calib';
 
@@ -30,6 +34,10 @@ export interface Transient {
   focus: { id: string; n: number } | null;
   scrollCard: boolean;
   searchRes: { label: string; ll: LatLng }[] | string | null;
+  /** Live trial: an invitation from a #live= link, the last good contact, and whether the last try failed. */
+  liveInvite: string | null;
+  liveAt: number | null;
+  liveErr: boolean;
 }
 
 const ESRI = 'https://server.arcgisonline.com/ArcGIS/rest/services/';
@@ -66,11 +74,13 @@ export class Store {
     this.tx = {
       drawMode: null, drawPts: [], calibPts: [], tilesOK: null, tileFailed: false, note: null, busy: null, shareUrl: '', incoming: null,
       saveNote: '', fitReq: 0, mapKey: 0, view: null, focus: null, scrollCard: false, searchRes: null,
+      liveInvite: null, liveAt: null, liveErr: false,
     };
     // tracks missing or stale for their level (e.g. first run, or level changed in another version): place them now
     const M0 = plan(this.st, Date.now(), false);
     if (hasField(this.st) && M0.tracks.length && M0.tracks.some((t) => !t.geo || t.geo.level !== t.level)) this.safeGenerate();
     this.M = plan(this.st);
+    if (this.st.share && typeof window !== 'undefined') setTimeout(() => this.liveLoop(), 0);
   }
 
   // ---- subscription (useSyncExternalStore) ----
@@ -87,6 +97,7 @@ export class Store {
   // ---- core ----
   save() {
     this.tx.saveNote = saveState(this.st);
+    this.livePushSoon();
   }
   recompute() {
     this.M = plan(this.st);
@@ -549,6 +560,7 @@ export class Store {
     if (k === 'le' && ac.ls == null) { ac.ls = v - t.layDur; ac.res = t.res; }
     if (k === 'je' && ac.js == null) ac.js = v - t.est;
     this.commit();
+    this.liveMark(id);
   }
   /** A typed HH:MM, placed on the day nearest the planned time of that step. */
   timeFor(id: string, k: keyof Actual | 'pin', hhmm: string): number | null {
@@ -571,10 +583,12 @@ export class Store {
       if (k === 'ls') { delete ac.le; delete ac.res; }
     }
     this.commit();
+    this.liveMark(id);
   }
   resetActuals() {
     this.st.actuals = {};
     this.commit();
+    if (this.st.share) { queueMark(this.st.share.id, '*', {}); this.livePoll(); }
   }
   pinShift(id: string, mins: number) {
     const t = this.track(id);
@@ -688,6 +702,171 @@ export class Store {
     return this.M.tracks.slice().sort((a, b) => a.no - b.no).map((t) => trackCard(t, this.st.settings)).join('\n\n———\n\n');
   }
 
+  // ---- live trial ----
+  private liveTimer: ReturnType<typeof setInterval> | undefined;
+  private pushTimer: ReturnType<typeof setTimeout> | undefined;
+  private lastPushed = '';
+  private polling = false;
+  private liveBody() {
+    const { actuals: _a, at: _t, ...rest } = shareBody(this.st) as unknown as Record<string, unknown>;
+    return rest;
+  }
+  /** The organiser's own name on times recorded from this phone, so others see who is laying. */
+  private myName() {
+    const n = account()?.user?.name || '';
+    return n.split(/[\s@]/)[0] || undefined;
+  }
+  private liveMark(id: string) {
+    const sh = this.st.share;
+    if (!sh) return;
+    const ac = this.st.actuals[id];
+    queueMark(sh.id, id, ac && Object.keys(ac).length ? { ...ac, by: (ac as { by?: string }).by || this.myName() } : null);
+    this.livePoll();
+  }
+  private livePushSoon() {
+    if (!this.st.share?.owner) return;
+    clearTimeout(this.pushTimer);
+    this.pushTimer = setTimeout(() => this.livePush(), 2500);
+  }
+  private async livePush() {
+    const sh = this.st.share;
+    if (!sh?.owner || !navigator.onLine) return;
+    const body = this.liveBody(), fp = JSON.stringify(body);
+    if (fp === this.lastPushed) return;
+    try {
+      await pushState(sh.id, body, sh.v + 1);
+      sh.v++;
+      this.lastPushed = fp;
+      this.save();
+      this.tx.liveAt = Date.now();
+      this.tx.liveErr = false;
+    } catch {
+      this.tx.liveErr = true;
+      this.livePushSoon(); // try again in a moment
+    }
+    this.emit();
+  }
+  liveLoop() {
+    clearInterval(this.liveTimer);
+    if (!this.st.share) return;
+    this.liveTimer = setInterval(() => this.livePoll(), LIVE_POLL_MS);
+    if (!(this as unknown as { _liveWired?: boolean })._liveWired) {
+      (this as unknown as { _liveWired?: boolean })._liveWired = true;
+      window.addEventListener('online', () => this.livePoll());
+      document.addEventListener('visibilitychange', () => { if (!document.hidden) this.livePoll(); });
+      window.addEventListener('storage', (e) => { if (e.key === 'trk-live-queue') this.livePoll(); });
+    }
+    waitForAccount().then(() => this.livePoll());
+  }
+  /** Send this phone's times, then take everyone's (and the organiser's layout, when it changed). */
+  async livePoll() {
+    const sh = this.st.share;
+    if (!sh || this.polling || !liveReady() || (typeof navigator !== 'undefined' && !navigator.onLine)) return;
+    this.polling = true;
+    try {
+      await flushMarks();
+      const r = await fetchLive(sh.id, sh.owner ? Number.MAX_SAFE_INTEGER : sh.v);
+      if (this.st.share !== sh) return;
+      if (!r) {
+        delete this.st.share;
+        clearInterval(this.liveTimer);
+        this.commit();
+        this.toast(I.t('המארגן סיים את השיתוף בזמן אמת. המבחן נשאר במכשיר הזה כמו שהוא.'));
+        return;
+      }
+      let changed = false;
+      const act = withPending(sh.id, r.actuals);
+      if (JSON.stringify(act) !== JSON.stringify(this.st.actuals)) { this.st.actuals = act; changed = true; }
+      if (r.state && !sh.owner && r.state_v > sh.v) {
+        const ns = stateFromShare({ ...(r.state as object), v: 1, at: 0, actuals: act } as unknown as AnyPayload);
+        ns.ui = this.st.ui;
+        ns.share = { ...sh, v: r.state_v };
+        this.st = ns;
+        this.tx.mapKey++;
+        changed = true;
+      }
+      this.tx.liveAt = Date.now();
+      this.tx.liveErr = false;
+      if (changed) { this.save(); this.recompute(); } else this.emit();
+    } catch {
+      this.tx.liveErr = true;
+      this.emit();
+    } finally {
+      this.polling = false;
+    }
+  }
+  async startLive() {
+    if (!(await waitForAccount(3000))) return this.toast(I.t('כדי לשתף בזמן אמת צריך להיות מחוברים לחשבון.'));
+    if (!navigator.onLine) return this.toast(I.t('אין חיבור לאינטרנט. נסו שוב כשיש.'));
+    const id = newLiveId();
+    this.tx.busy = I.t('פותח שיתוף בזמן אמת…');
+    this.emit();
+    try {
+      const body = this.liveBody();
+      await createLive(id, body, this.st.actuals, I.t('מבחן גישוש {0}', this.st.settings.date));
+      this.st.share = { id, owner: true, v: 1 };
+      this.lastPushed = JSON.stringify(body);
+      this.tx.liveAt = Date.now();
+      this.tx.liveErr = false;
+      ev('live_trial_started', { tracks: this.M.tracks.length });
+      this.save();
+      this.liveLoop();
+    } catch (e) {
+      console.error(e);
+      this.toast(I.t('לא הצלחתי לפתוח שיתוף בזמן אמת. בדקו את החיבור ונסו שוב.'));
+    } finally {
+      this.tx.busy = null;
+      this.emit();
+    }
+  }
+  async stopLive() {
+    const sh = this.st.share;
+    if (!sh) return;
+    if (sh.owner) {
+      try { await flushMarks(); await endLive(sh.id); } catch { return this.toast(I.t('לא הצלחתי לסיים את השיתוף בזמן אמת. בדקו את החיבור ונסו שוב.')); }
+    }
+    ev(sh.owner ? 'live_trial_ended' : 'live_trial_left');
+    clearInterval(this.liveTimer);
+    delete this.st.share;
+    this.commit();
+  }
+  async acceptLive() {
+    const id = this.tx.liveInvite;
+    if (!id) return;
+    this.tx.busy = I.t('מצטרף למבחן…');
+    this.emit();
+    try {
+      if (!(await waitForAccount())) { this.toast(I.t('כדי להצטרף למבחן משותף צריך להיות מחוברים לחשבון.')); return; }
+      const r = await joinLive(id);
+      if (!r) { this.toast(I.t('השיתוף הזה כבר הסתיים, או שהקישור שגוי.')); this.tx.liveInvite = null; this.clearHash(); return; }
+      const mine = account()?.user?.id;
+      const act = withPending(id, r.actuals);
+      const ns = stateFromShare({ ...(r.state as object), v: 1, at: 0, actuals: act } as unknown as AnyPayload);
+      ns.share = { id, owner: !!mine && r.owner === mine, v: r.state_v };
+      this.st = ns;
+      this.tx.liveInvite = null;
+      this.clearHash();
+      this.tx.mapKey++;
+      this.tx.fitReq++;
+      this.tx.liveAt = Date.now();
+      ev('live_trial_joined');
+      this.commit();
+      this.liveLoop();
+      this.toast(I.t('הצטרפתם למבחן בזמן אמת. זמנים שנרשמים כאן ובשטח מגיעים לכולם.'));
+    } catch (e) {
+      console.error(e);
+      this.toast(I.t('לא הצלחתי להצטרף למבחן. בדקו את החיבור ונסו שוב.'));
+    } finally {
+      this.tx.busy = null;
+      this.emit();
+    }
+  }
+  rejectLive() {
+    this.tx.liveInvite = null;
+    this.clearHash();
+    this.emit();
+  }
+
   // ---- sharing ----
   async makeShare() {
     try {
@@ -699,6 +878,13 @@ export class Store {
   }
   async checkIncoming() {
     const h = location.hash || '';
+    const lid = liveHash(h);
+    if (lid) {
+      if (this.st.share?.id === lid) { this.clearHash(); return; }
+      this.tx.liveInvite = lid;
+      this.emit();
+      return;
+    }
     if (!isShareHash(h)) return;
     try {
       this.tx.incoming = await unpackShare(h);

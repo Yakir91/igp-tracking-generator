@@ -23,6 +23,7 @@ export function fieldPackage(st: TrialState, M: Model, id: string) {
   return {
     v: 1,
     trial: { date: st.settings.date, key: 'tracking-trial-manager-v8' },
+    live: st.share ? st.share.id : null,
     pace: st.settings.pace,
     target: {
       id: t.id,
@@ -42,10 +43,12 @@ export function fieldPackage(st: TrialState, M: Model, id: string) {
     tracks: M.tracks
       .filter((x) => x.geo && x.id !== t.id)
       .map((x) => ({
+        id: x.id,
         no: x.no,
         short: x.lv.short,
         color: x.lv.color,
         laid: x.act.le != null,
+        laying: x.act.ls != null && x.act.le == null,
         pts: x.geo!.pts.map(ll),
         cross: x.geo!.cross.map((c) => [ll(c.a), ll(c.b)]),
       })),

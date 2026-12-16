@@ -173,6 +173,7 @@ body:has(#screen:not([hidden])){overflow:hidden;overscroll-behavior:none}
 .mk-note{width:22px;height:22px;border-radius:6px;background:var(--notec);border:2px solid #fff;display:grid;place-items:center;box-shadow:0 1px 4px rgba(0,0,0,.4)}
 .mk-note svg{width:13px;height:13px;display:block}
 .mk-lbl.trk{min-width:22px;height:22px;padding:0 5px;border-radius:11px;display:grid;place-items:center;background:rgba(255,255,255,.75);border-color:#9AA59D;color:#58645B;font-size:12px}
+.mk-lbl.trk.laying{background:#fff;border-color:#E0632F;color:#B5441B}
 .mk-lbl.trk.laid{background:#fff;border-color:#17201A;color:#17201A}
 .mk-lbl{background:rgba(255,246,207,.95);color:#5A3D05;border:1.5px solid #C99A06;border-radius:8px;padding:1px 6px;font:700 12px var(--f-body);font-variant-numeric:tabular-nums;white-space:nowrap;pointer-events:none}
 .mk-me{width:20px;height:20px;border-radius:50%;background:#1F6FEB;border:3px solid #fff;box-shadow:0 0 0 3px rgba(31,111,235,.3),0 1px 5px rgba(0,0,0,.4)}
@@ -437,7 +438,7 @@ he:{
   quickNotes:['בעשב גבוה','ליד שיח','על שביל','ליד עמוד','בשקע','במעבר בין שטחים'],
   legSteps:s=>`${s} צ'`,ofSteps:s=>`מתוך ${s}`,
   stepsU:'צעדים',trialBase:'כינוס',trialTrackNo:n=>`מסלול ${n}`,trialTrackName:(n,s)=>`מסלול ${n} · ${s}`,
-  nearTrack:(n,m)=>`זהירות: מסלול ${n} במרחק ${m} מ'`,setNear:'התראה כשמתקרבים למסלול אחר (מבחנים)',offTitle:'מפה בלי קליטה',offNote:'שמרו מראש את תצלום האוויר של השטח, כדי שהמפה תופיע גם בלי קליטה. מה שכבר ראיתם על המפה נשמר גם הוא, ובמבחן שטח המבחן נשמר לבד.',offSave:'שמירת האזור שעל המסך',offSaving:(a,b)=>`שומר… ${a} מתוך ${b}`,offNone:'עוד לא נשמרו אזורים.',offHave:(n,mb)=>`${n===1?'נשמר אזור אחד':'נשמרו '+n+' אזורים'} · \u2066${mb} MB\u2069`,offClear:'מחיקת המפות השמורות',offClearAsk:'למחוק את כל המפות השמורות מהטלפון? אפשר לשמור אותן שוב כשיש קליטה.',offNeedMap:'כדי לבחור אזור, פתחו קודם את המפה (הנחה או מעקב) והזיזו אותה אל השטח.',offBig:'האזור גדול מדי לשמירה. התקרבו לשטח עצמו ונסו שוב.',offDone:n=>`האזור נשמר (${n} חלקי מפה). המפה תופיע גם בלי קליטה.`,offTrialDone:'מפת שטח המבחן נשמרה לשימוש בלי קליטה.',offNoNet:'צריך קליטה כדי לשמור אזור. נסו שוב כשיש.',offFail:'השמירה לא הצליחה בדפדפן הזה.',nearOff:'כבוי',
+  liveLaid:n=>`מסלול ${n} הונח`,liveLaying:(n,by)=>`מתחילים להניח את מסלול ${n}${by?' ('+by+')':''}`,nearTrack:(n,m)=>`זהירות: מסלול ${n} במרחק ${m} מ'`,setNear:'התראה כשמתקרבים למסלול אחר (מבחנים)',offTitle:'מפה בלי קליטה',offNote:'שמרו מראש את תצלום האוויר של השטח, כדי שהמפה תופיע גם בלי קליטה. מה שכבר ראיתם על המפה נשמר גם הוא, ובמבחן שטח המבחן נשמר לבד.',offSave:'שמירת האזור שעל המסך',offSaving:(a,b)=>`שומר… ${a} מתוך ${b}`,offNone:'עוד לא נשמרו אזורים.',offHave:(n,mb)=>`${n===1?'נשמר אזור אחד':'נשמרו '+n+' אזורים'} · \u2066${mb} MB\u2069`,offClear:'מחיקת המפות השמורות',offClearAsk:'למחוק את כל המפות השמורות מהטלפון? אפשר לשמור אותן שוב כשיש קליטה.',offNeedMap:'כדי לבחור אזור, פתחו קודם את המפה (הנחה או מעקב) והזיזו אותה אל השטח.',offBig:'האזור גדול מדי לשמירה. התקרבו לשטח עצמו ונסו שוב.',offDone:n=>`האזור נשמר (${n} חלקי מפה). המפה תופיע גם בלי קליטה.`,offTrialDone:'מפת שטח המבחן נשמרה לשימוש בלי קליטה.',offNoNet:'צריך קליטה כדי לשמור אזור. נסו שוב כשיש.',offFail:'השמירה לא הצליחה בדפדפן הזה.',nearOff:'כבוי',
   toFlag:(m,s)=>`דגל ההתחלה בעוד ${m} מ'${s?', '+s:''}`,atFlag:'אתה בדגל ההתחלה. לחץ "התחל הנחה".',dirAhead:'לפניך',dirBehind:'מאחוריך',dirRight:'מימין',dirLeft:'משמאל',
   trialReady:who=>`${who}. המסלול מסומן בצהוב במקומו בשטח, המסלולים האחרים מסביב: מלאים אם כבר הונחו, חיוורים אם עוד יונחו. לך לדגל ולחץ "התחל הנחה".`,
   trialHint:'לך לאורך הקו הצהוב. אם תתקרב למסלול אחר תקבל התראה. שעת ההתחלה והסיום נרשמות במבחן.',trialMissing:'פרטי המסלול מהמבחן לא נמצאו. פתחו שוב "הנח בשטח" מכרטיס המסלול.',setStats:'שלח נתוני שימוש אנונימיים (בלי מיקום ובלי שמות) כדי לעזור לשפר את האפליקציה',ptNoteBtn:'הערה',ptNoteTitle:'הערה במקום הזה',ptNoteSaved:'ההערה נשמרה במסלול',ptNoteDel:'ההערה נמחקה',nearNote:m=>`הערה בעוד כ-${m} מ'`,sayNote:m=>`הערה בעוד ${m} מטר`,alNotes:'הערות',
@@ -513,7 +514,7 @@ en:{
   quickNotes:['In tall grass','By a bush','On a path','By a pole','In a dip','At a cover change'],
   legSteps:s=>`${s} st`,ofSteps:s=>`of ${s}`,
   stepsU:'steps',trialBase:'Assembly',trialTrackNo:n=>`Track ${n}`,trialTrackName:(n,s)=>`Track ${n} · ${s}`,
-  nearTrack:(n,m)=>`Careful: track ${n} is ${m} m away`,setNear:'Alert when close to another track (trials)',offTitle:'Map without signal',offNote:'Save the satellite photo of the field ahead of time, so the map shows even with no signal. What you have already seen on the map is kept too, and a trial\'s field is saved by itself.',offSave:'Save the area on the screen',offSaving:(a,b)=>`Saving… ${a} of ${b}`,offNone:'No areas saved yet.',offHave:(n,mb)=>`${n===1?'1 area saved':n+' areas saved'} · \u2066${mb} MB\u2069`,offClear:'Delete saved maps',offClearAsk:'Delete all saved maps from this phone? You can save them again when you have signal.',offNeedMap:'To pick an area, first open the map (laying or tracking) and move it to the field.',offBig:'The area is too big to save. Zoom in to the field itself and try again.',offDone:n=>`Area saved (${n} map pieces). The map will show without signal.`,offTrialDone:'The trial field\'s map is saved for use without signal.',offNoNet:'Saving an area needs signal. Try again when you have it.',offFail:'Saving did not work in this browser.',nearOff:'Off',
+  liveLaid:n=>`Track ${n} is laid`,liveLaying:(n,by)=>`Laying started on track ${n}${by?' ('+by+')':''}`,nearTrack:(n,m)=>`Careful: track ${n} is ${m} m away`,setNear:'Alert when close to another track (trials)',offTitle:'Map without signal',offNote:'Save the satellite photo of the field ahead of time, so the map shows even with no signal. What you have already seen on the map is kept too, and a trial\'s field is saved by itself.',offSave:'Save the area on the screen',offSaving:(a,b)=>`Saving… ${a} of ${b}`,offNone:'No areas saved yet.',offHave:(n,mb)=>`${n===1?'1 area saved':n+' areas saved'} · \u2066${mb} MB\u2069`,offClear:'Delete saved maps',offClearAsk:'Delete all saved maps from this phone? You can save them again when you have signal.',offNeedMap:'To pick an area, first open the map (laying or tracking) and move it to the field.',offBig:'The area is too big to save. Zoom in to the field itself and try again.',offDone:n=>`Area saved (${n} map pieces). The map will show without signal.`,offTrialDone:'The trial field\'s map is saved for use without signal.',offNoNet:'Saving an area needs signal. Try again when you have it.',offFail:'Saving did not work in this browser.',nearOff:'Off',
   toFlag:(m,s)=>`Start flag in ${m} m${s?', '+s:''}`,atFlag:'You are at the start flag. Tap "Start laying".',dirAhead:'ahead',dirBehind:'behind you',dirRight:'to your right',dirLeft:'to your left',
   trialReady:who=>`${who}. The track is shown in yellow in its place in the field, the other tracks around it: solid if already laid, faint if still to be laid. Walk to the flag and tap "Start laying".`,
   trialHint:'Walk along the yellow line. You get an alert if you come close to another track. Start and finish times are recorded in the trial.',trialMissing:'The track details from the trial were not found. Open "Lay in the field" again from the track card.',setStats:'Send anonymous usage data (no location, no names) to help improve the app',ptNoteBtn:'Note',ptNoteTitle:'Note at this spot',ptNoteSaved:'Note saved on the track',ptNoteDel:'Note deleted',nearNote:m=>`Note in about ${m} m`,sayNote:m=>`Note in ${m} meters`,alNotes:'Notes',
@@ -589,7 +590,7 @@ de:{
   quickNotes:['Im hohen Gras','Am Busch','Auf einem Weg','Am Pfosten','In einer Senke','Am Bewuchswechsel'],
   legSteps:s=>`${s} Schr.`,ofSteps:s=>`von ${s}`,
   stepsU:'Schr.',trialBase:'Sammelpunkt',trialTrackNo:n=>`Fährte ${n}`,trialTrackName:(n,s)=>`Fährte ${n} · ${s}`,
-  nearTrack:(n,m)=>`Achtung: Fährte ${n} ist ${m} m entfernt`,setNear:'Hinweis bei Nähe zu einer anderen Fährte (Prüfungen)',offTitle:'Karte ohne Empfang',offNote:'Speichere das Luftbild des Geländes vorher, damit die Karte auch ohne Empfang erscheint. Was du schon auf der Karte gesehen hast, bleibt ebenfalls gespeichert, und das Prüfungsgelände wird von selbst gespeichert.',offSave:'Bereich auf dem Bildschirm speichern',offSaving:(a,b)=>`Speichere… ${a} von ${b}`,offNone:'Noch keine Bereiche gespeichert.',offHave:(n,mb)=>`${n===1?'1 Bereich gespeichert':n+' Bereiche gespeichert'} · \u2066${mb} MB\u2069`,offClear:'Gespeicherte Karten löschen',offClearAsk:'Alle gespeicherten Karten von diesem Handy löschen? Du kannst sie mit Empfang wieder speichern.',offNeedMap:'Um einen Bereich zu wählen, öffne zuerst die Karte (Legen oder Verfolgen) und schiebe sie zum Gelände.',offBig:'Der Bereich ist zu groß zum Speichern. Zoome näher an das Gelände und versuche es erneut.',offDone:n=>`Bereich gespeichert (${n} Kartenteile). Die Karte erscheint auch ohne Empfang.`,offTrialDone:'Die Karte des Prüfungsgeländes ist für die Nutzung ohne Empfang gespeichert.',offNoNet:'Zum Speichern braucht es Empfang. Versuche es erneut, wenn du welchen hast.',offFail:'Speichern hat in diesem Browser nicht funktioniert.',nearOff:'Aus',
+  liveLaid:n=>`Fährte ${n} ist gelegt`,liveLaying:(n,by)=>`Fährte ${n} wird jetzt gelegt${by?' ('+by+')':''}`,nearTrack:(n,m)=>`Achtung: Fährte ${n} ist ${m} m entfernt`,setNear:'Hinweis bei Nähe zu einer anderen Fährte (Prüfungen)',offTitle:'Karte ohne Empfang',offNote:'Speichere das Luftbild des Geländes vorher, damit die Karte auch ohne Empfang erscheint. Was du schon auf der Karte gesehen hast, bleibt ebenfalls gespeichert, und das Prüfungsgelände wird von selbst gespeichert.',offSave:'Bereich auf dem Bildschirm speichern',offSaving:(a,b)=>`Speichere… ${a} von ${b}`,offNone:'Noch keine Bereiche gespeichert.',offHave:(n,mb)=>`${n===1?'1 Bereich gespeichert':n+' Bereiche gespeichert'} · \u2066${mb} MB\u2069`,offClear:'Gespeicherte Karten löschen',offClearAsk:'Alle gespeicherten Karten von diesem Handy löschen? Du kannst sie mit Empfang wieder speichern.',offNeedMap:'Um einen Bereich zu wählen, öffne zuerst die Karte (Legen oder Verfolgen) und schiebe sie zum Gelände.',offBig:'Der Bereich ist zu groß zum Speichern. Zoome näher an das Gelände und versuche es erneut.',offDone:n=>`Bereich gespeichert (${n} Kartenteile). Die Karte erscheint auch ohne Empfang.`,offTrialDone:'Die Karte des Prüfungsgeländes ist für die Nutzung ohne Empfang gespeichert.',offNoNet:'Zum Speichern braucht es Empfang. Versuche es erneut, wenn du welchen hast.',offFail:'Speichern hat in diesem Browser nicht funktioniert.',nearOff:'Aus',
   toFlag:(m,s)=>`Abgangsschild in ${m} m${s?', '+s:''}`,atFlag:'Du stehst am Abgangsschild. Tippe auf „Legen starten“.',dirAhead:'vor dir',dirBehind:'hinter dir',dirRight:'rechts von dir',dirLeft:'links von dir',
   trialReady:who=>`${who}. Die Fährte ist gelb an ihrem Platz im Gelände eingezeichnet, die anderen Fährten ringsum: kräftig, wenn schon gelegt, blass, wenn sie noch gelegt werden. Geh zum Schild und tippe auf „Legen starten“.`,
   trialHint:'Geh entlang der gelben Linie. Kommst du einer anderen Fährte nahe, bekommst du einen Hinweis. Beginn und Ende werden in der Prüfung erfasst.',trialMissing:'Die Fährtendaten aus der Prüfung wurden nicht gefunden. Öffne „Im Gelände legen“ erneut von der Fährtenkarte.',setStats:'Anonyme Nutzungsdaten senden (ohne Standort und Namen), um die App zu verbessern',ptNoteBtn:'Notiz',ptNoteTitle:'Notiz an dieser Stelle',ptNoteSaved:'Notiz auf der Fährte gespeichert',ptNoteDel:'Notiz gelöscht',nearNote:m=>`Notiz in ca. ${m} m`,sayNote:m=>`Notiz in ${m} Metern`,alNotes:'Notizen',
@@ -1122,10 +1123,11 @@ function drawTrialSurroundings(pk){
   (pk.fields||[]).forEach(f=>out.push(casedLine(f.concat([f[0]]),'#C4471D',true,0.8)));
   (pk.paths||[]).forEach(pa=>out.push(casedLine(pa,'#8a5a1f',false,0.9)));
   if(pk.base)out.push(marker(pk.base,'lbl',{text:T('trialBase')}));
-  pk.tracks.forEach(t=>{const op=t.laid?1:0.3;
-    out.push(casedLine(t.pts,t.color,false,op));t.cross.forEach(c=>out.push(casedLine(c,'#111111',true,op)));
+  // laid: solid; being laid right now (live trial): half; still to be laid: faint
+  pk.tracks.forEach(t=>{const op=t.laid?1:t.laying?0.6:0.3;
+    out.push(casedLine(t.pts,t.color,!!t.laying&&!t.laid,op));t.cross.forEach(c=>out.push(casedLine(c,'#111111',true,op)));
     // its number in the middle of the track, away from the access path where all the flags stand
-    const m=marker(t.pts[Math.floor(t.pts.length/2)],'lbl',{text:String(t.no),cls:'trk'+(t.laid?' laid':'')});out.push(m)});
+    const m=marker(t.pts[Math.floor(t.pts.length/2)],'lbl',{text:String(t.no),cls:'trk'+(t.laid?' laid':t.laying?' laying':'')});out.push(m)});
   (pk.ownCross||[]).forEach(c=>out.push(casedLine(c,'#7B4FD6',true,0.5)));
   if(pk.target.approach&&!lay)out.push(casedLine(pk.target.approach,'#ffffff',true,0.9));
   return out;
@@ -1154,13 +1156,61 @@ function trialMark(k){
     if(k==='clear'){delete a.ls;delete a.le;delete a.res}else{a[k]=min;if(k==='ls')a.res=pk.target.res}
     localStorage.setItem(pk.trial.key,JSON.stringify(s));window.account&&account.enabled&&account.changed();ev('trial_time_recorded',{what:k});
   }catch(e){}
+  // shared live: to everyone in the trial (queued first, so a time recorded with no signal is sent later)
+  if(pk.live){
+    const [y,m,d]=pk.trial.date.split('-').map(Number),min=(Date.now()-new Date(y,m-1,d).getTime())/60000,r=pk.target.rec=pk.target.rec||{};
+    if(k==='clear'){delete r.ls;delete r.le;delete r.res;delete r.by}else{r[k]=min;if(k==='ls'){r.res=pk.target.res;r.by=liveName()}}
+    liveQueue(pk.live,pk.target.id,Object.keys(r).length?r:null);
+    try{localStorage.setItem('trk-trial-field',JSON.stringify(pk))}catch(e){}
+    livePoll();
+  }
 }
+/* ---------- live trial: everyone's laying times, every few seconds ----------
+   The trial manager shares the trial (supabase/live.sql); here the times of this track go up, and the other
+   tracks turn solid as soon as someone finishes laying them. Same queue as the trial manager (trk-live-queue). */
+const LIVE_Q='trk-live-queue';let liveRev=0,livePolling=false,liveTimer=null;
+function liveQ(){try{return JSON.parse(localStorage.getItem(LIVE_Q)||'[]')}catch(e){return[]}}
+function liveSetQ(q){try{localStorage.setItem(LIVE_Q,JSON.stringify(q))}catch(e){}}
+function liveQueue(id,track,rec){liveSetQ(liveQ().filter(x=>!(x.id===id&&x.track===track)).concat([{id,track,rec}]))}
+function liveName(){const a=window.account;return ((a&&a.user&&a.user.name)||'').split(/[\s@]/)[0]||undefined}
+async function liveFlush(c){
+  for(const m of liveQ()){
+    const r=await c.rpc('live_mark',{p_id:m.id,p_track:m.track,p_rec:m.rec});
+    if(r.error&&!/not in this trial|organiser only/.test(r.error.message||''))throw r.error;
+    liveSetQ(liveQ().filter(x=>!(x.id===m.id&&x.track===m.track&&JSON.stringify(x.rec)===JSON.stringify(m.rec))));
+  }
+}
+function liveWithPending(id,act){
+  let out=JSON.parse(JSON.stringify(act||{}));
+  liveQ().filter(x=>x.id===id).forEach(m=>{if(m.track==='*')out=JSON.parse(JSON.stringify(m.rec||{}));else if(!m.rec)delete out[m.track];else out[m.track]=m.rec});
+  return out;
+}
+async function livePoll(){
+  const pk=plan&&plan.kind==='trial'&&plan.pkg;
+  if(!pk||!pk.live||livePolling||!navigator.onLine)return;
+  const a=window.account;if(!a||!a.enabled||!a.user||!a.client)return;
+  livePolling=true;
+  try{
+    const c=await a.client();await liveFlush(c);
+    const r=await c.from('live_trials').select('actuals').eq('id',pk.live).maybeSingle();if(r.error||!r.data)return;
+    const act=liveWithPending(pk.live,r.data.actuals);let ch=false;
+    pk.tracks.forEach(t=>{if(!t.id)return;const x=act[t.id]||{},laid=x.le!=null,laying=x.ls!=null&&x.le==null;
+      if(laid===!!t.laid&&laying===!!t.laying)return;
+      if(laid&&!t.laid)toast(T('liveLaid',t.no));else if(laying&&!t.laying)toast(T('liveLaying',t.no,x.by));
+      t.laid=laid;t.laying=laying;ch=true});
+    if(ch){liveRev++;try{localStorage.setItem('trk-trial-field',JSON.stringify(pk))}catch(e){}drawPlan()}
+    // the trial manager on this phone gets everyone's times too
+    try{const s=JSON.parse(localStorage.getItem(pk.trial.key)||'null');if(s&&s.share&&s.share.id===pk.live&&JSON.stringify(s.actuals||{})!==JSON.stringify(act)){s.actuals=act;localStorage.setItem(pk.trial.key,JSON.stringify(s))}}catch(e){}
+  }catch(e){}finally{livePolling=false}
+}
+function liveStart(){clearInterval(liveTimer);liveTimer=setInterval(livePoll,8000);setTimeout(livePoll,1200)}
+window.addEventListener('online',()=>livePoll());
 // Draw the plan. Before the start it follows you and the phone's heading, so you can see where it will go;
 // at the start it is pinned to the flag. Redrawn only when its position or heading really changed.
 function drawPlan(){
   if(!plan)return;
   if(plan.kind==='trial'){
-    const key='trial|'+(lay?1:0);if(key===planKey)return;planKey=key;
+    const key='trial|'+(lay?1:0)+'|'+liveRev;if(key===planKey)return;planKey=key;
     planDrawn.forEach(x=>x.remove());drawn=drawn.filter(x=>!planDrawn.includes(x));planDrawn=[];
     planG=trialGeo(plan.pkg);
     planDrawn.push(...drawTrialSurroundings(plan.pkg));
@@ -1650,6 +1700,7 @@ function checkTrial(){
   nearWarned={};drawPlan.framed=false;
   startLay(null,{kind:'trial',pkg:pk,name:T('trialTrackName',pk.target.no,pk.target.short),total:pk.target.paces,step:pk.pace});
   setTimeout(()=>saveTrialArea(pk),1500);
+  if(pk.live)liveStart();
   return true;
 }
 async function checkShared(){
