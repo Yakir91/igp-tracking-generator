@@ -31,6 +31,7 @@ export function fieldPackage(st: TrialState, M: Model, id: string) {
       short: t.lv.short,
       color: t.lv.color,
       paces: g.total,
+      aging: t.aging,
       layer: resName(t),
       res: t.res,
       pts: g.pts.map(ll),

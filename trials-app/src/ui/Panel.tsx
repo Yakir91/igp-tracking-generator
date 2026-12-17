@@ -4,7 +4,7 @@ import {
 } from '../engine';
 import { pathLen, polyArea } from '../engine/geometry';
 import type { LevelKey, MapMode, Settings } from '../engine/types';
-import { hm } from '../engine/util';
+import { nowMin, hm } from '../engine/util';
 import { store } from '../state/store';
 import { liveUrl } from '../state/live';
 import { ArmButton, LevelSelect, LvTag, Note, NumInput, useStore } from './common';
@@ -419,6 +419,9 @@ function Schedule() {
 function Cards() {
   const { st, M, tx } = useStore();
   const onRealMap = st.map.mode === 'satellite';
+  // the tracks' ages move on by themselves
+  const [, tick] = useState(0);
+  useEffect(() => { const iv = setInterval(() => tick((x) => x + 1), 30000); return () => clearInterval(iv); }, []);
   useEffect(() => {
     if (!tx.scrollCard || !st.ui.sel) return;
     const t = M.tracks.find((x) => x.id === st.ui.sel);
@@ -441,6 +444,15 @@ function Cards() {
                 {t.act.le != null ? I.t('הונח') : I.t('בהנחה')}{(t.act as { by?: string }).by ? ' · ' + I.t('מניח: {0}', (t.act as { by?: string }).by!) : ''}
               </span>
             )}
+            {t.act.le != null && t.act.js == null && (() => {
+              // how long the track has lain, and when it reaches its ageing time
+              const age = Math.max(0, Math.floor(nowMin(st.settings.date) - t.act.le!)), left = Math.ceil(t.aging - age);
+              return (
+                <span className={'pill ' + (left <= 0 ? 'ok' : 'warn')} data-testid={'age-' + t.no}>
+                  {left > 0 ? I.t('בן {0} דק׳ · מוכן בעוד {1} דק׳', age, left) : I.t('בן {0} דק׳ · מוכן לגישוש', age)}
+                </span>
+              );
+            })()}
             <button className="btn sm" type="button" onClick={() => store.copy(trackCard(t, st.settings))}>{I.t('העתק')}</button>
             <button className="btn sm ghost" type="button" onClick={() => store.select(t.id)}>{I.t('הצג במפה')}</button>
             <button className="btn sm pri" type="button" disabled={!onRealMap || !t.geo} title={!onRealMap ? I.t('הנחה בשטח זמינה כשהמסלולים מוצבים על המפה האמיתית.') : undefined} onClick={() => store.layInField(t.id)}>{I.t('הנח בשטח')}</button>

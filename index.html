@@ -1426,9 +1426,9 @@ $('mCopy').addEventListener('click',()=>{
 });
 $('toManual').addEventListener('click',()=>{if(current){ev('edit_by_hand');loadManual(manualCode(current))}});
 // open the field page with this track as the plan to walk
-const toField=(code,name)=>{location.href='gps.html#plan='+encodeURIComponent(code)+'&n='+encodeURIComponent(name)};
-$('toField').addEventListener('click',()=>{if(current)ev('lay_in_field',{from:'random',level:current.level});if(current)toField(manualCode(current),codeOf(current))});
-$('mField').addEventListener('click',()=>{const t=edTrack();if(t.lens.length){ev('lay_in_field',{from:'manual',level});}if(t.lens.length)toField(manualCode(t),LEVELS[level].name)});
+const toField=(code,name,lv)=>{location.href='gps.html#plan='+encodeURIComponent(code)+'&n='+encodeURIComponent(name)+(lv?'&lv='+lv:'')};
+$('toField').addEventListener('click',()=>{if(current)ev('lay_in_field',{from:'random',level:current.level});if(current)toField(manualCode(current),codeOf(current),current.level)});
+$('mField').addEventListener('click',()=>{const t=edTrack();if(t.lens.length){ev('lay_in_field',{from:'manual',level});}if(t.lens.length)toField(manualCode(t),LEVELS[level].name,level)});
 
 function setMode(m){
   mode=m;
