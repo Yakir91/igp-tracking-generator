@@ -114,6 +114,7 @@
     var was=A.user&&A.user.id;A.user=u?{id:u.id,name:(u.user_metadata&&(u.user_metadata.full_name||u.user_metadata.name))||u.email||'',email:u.email||'',avatar:u.user_metadata&&u.user_metadata.avatar_url}:null;
     A.state=u?'in':'out';render();
     if(u&&u.id!==was)sync('signin');
+    if((u&&u.id)!==was)try{window.dispatchEvent(new CustomEvent('trk-account',{detail:{signedIn:!!u}}))}catch(e){}
   }
   function start(){
     return lib().then(function(c){

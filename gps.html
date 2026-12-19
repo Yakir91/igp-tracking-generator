@@ -90,6 +90,15 @@ h2{font-weight:700;font-size:20px;margin:14px 0 0}
 .card .acts .btn.rm{color:var(--signal)}
 .card .done{font-size:13px;font-weight:600;color:var(--ok);background:color-mix(in srgb,var(--ok) 12%,transparent);border-radius:999px;padding:2px 10px}
 .empty{color:var(--muted);background:var(--paper);border:1.5px dashed var(--line);border-radius:var(--r-tile);padding:18px;margin:0}
+.grplist{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:8px}
+.grplist li{display:flex;flex-wrap:wrap;align-items:center;gap:8px;padding:10px 12px;border:1.5px solid var(--line);border-radius:12px}
+.grplist li b{flex:1 1 140px;min-width:0;overflow-wrap:anywhere}.grplist li small{color:var(--muted);flex-basis:100%}
+.grplist .btn{min-height:40px;padding:0 12px}
+.shareto{border:1.5px solid var(--line);border-radius:12px;padding:8px 12px 10px;margin:0;display:flex;flex-direction:column;gap:6px}
+.shareto legend{font-weight:600;padding:0 4px}.shareto p{margin:0}
+.shareto label.chk{display:flex;align-items:center;gap:10px;font-weight:500;min-height:40px}
+.shareto label.chk input{width:22px;height:22px;flex:none;accent-color:var(--forest)}
+.mk-shared{font:600 12px/1.2 "IBM Plex Sans Hebrew",system-ui,sans-serif;background:#fff;color:#4B2E83;border:1.5px solid #6C4AB6;border-radius:10px;padding:3px 7px;white-space:nowrap;pointer-events:none}
 .draftbox{display:flex;flex-direction:column;gap:12px;background:var(--paper);border:2px solid var(--signal);border-radius:var(--r-tile);padding:14px 16px;font-weight:600}
 .draftbox>span:last-child{display:grid!important;grid-template-columns:1fr 1fr}
 
@@ -286,6 +295,11 @@ body:has(#screen:not([hidden])) .toast{bottom:auto;top:calc(250px + env(safe-are
       <span class="chev flipx" data-icon="chev"></span>
     </a>
   </div>
+  <button class="start" id="grpBtn" type="button">
+    <span class="si" data-icon="group"></span>
+    <span><b data-i18n="grpTitle"></b><small id="grpSub"></small></span>
+    <span class="chev flipx" data-icon="chev"></span>
+  </button>
   <h2 data-i18n="savedTitle"></h2>
   <ul class="list" id="list"></ul>
   <p class="empty" id="empty" data-i18n="empty" hidden></p>
@@ -321,12 +335,26 @@ body:has(#screen:not([hidden])) .toast{bottom:auto;top:calc(250px + env(safe-are
   </div>
 </section>
 
+<dialog id="grpDlg" class="panel">
+  <form method="dialog" id="grpForm">
+    <h3 data-i18n="grpTitle"></h3>
+    <p class="intro" data-i18n="grpIntro"></p>
+    <p class="intro" id="grpNote" hidden></p>
+    <ul class="grplist" id="grpList"></ul>
+    <label for="grpName"><span data-i18n="grpNew"></span><input id="grpName" maxlength="60" autocomplete="off"></label>
+    <div class="dacts">
+      <button type="button" class="btn ghost" id="grpClose" data-i18n="close"></button>
+      <button type="button" class="btn" id="grpMake" data-i18n="grpMake"></button>
+    </div>
+  </form>
+</dialog>
 <dialog id="saveDlg">
   <form method="dialog" id="saveForm">
     <h3 data-i18n="saveTitle"></h3>
     <label for="nameIn"><span data-i18n="nameLabel"></span><input id="nameIn" maxlength="60" autocomplete="off"></label>
     <p class="intro" id="saveMeta"></p>
     <label for="ageIn"><span data-i18n="ageLabel"></span><select id="ageIn"></select></label>
+    <fieldset class="shareto" id="shareTo" hidden><legend data-i18n="shareTo"></legend><div id="shareOpts"></div><p class="small" data-i18n="shareToNote"></p></fieldset>
     <div class="dacts">
       <button type="button" class="btn ghost" id="saveDiscard" data-i18n="discardTrack"></button>
       <button type="submit" class="btn" id="saveOk" data-i18n="save"></button>
@@ -374,6 +402,7 @@ body:has(#screen:not([hidden])) .toast{bottom:auto;top:calc(250px + env(safe-are
       </div>
       <label for="sNear"><span data-i18n="setNear"></span><select id="sNear"></select></label>
       <label class="chk"><input type="checkbox" id="sAgeAl"><span data-i18n="setAgeAl"></span></label>
+      <label class="chk"><input type="checkbox" id="sShared"><span data-i18n="setShared"></span></label>
       <label class="chk" for="sStats"><input type="checkbox" id="sStats"><span data-i18n="setStats"></span></label>
       <label class="chk" for="sAuto"><input type="checkbox" id="sAuto"><span data-i18n="setAuto"></span></label>
       <div class="offbox"><span class="offh" data-i18n="offTitle"></span>
@@ -444,7 +473,7 @@ he:{
   quickNotes:['בעשב גבוה','ליד שיח','על שביל','ליד עמוד','בשקע','במעבר בין שטחים'],
   legSteps:s=>`${s} צ'`,ofSteps:s=>`מתוך ${s}`,
   stepsU:'צעדים',trialBase:'כינוס',trialTrackNo:n=>`מסלול ${n}`,trialTrackName:(n,s)=>`מסלול ${n} · ${s}`,
-  liveLaid:n=>`מסלול ${n} הונח`,appName:'אפליקציית הגישוש',ageLabel:'זמן השהייה לפני הגישוש',ageNone:'בלי',ageMin:n=>`${n} דק'`,readyIn:(t,n)=>`מוכן בעוד ${t} · השהייה ${n} דק'`,readyNow:n=>`מוכן לגישוש · השהייה ${n} דק'`,ageSoon:n=>`${n}: מוכן לגישוש בעוד 2 דקות`,ageReady:n=>`${n}: מוכן לגישוש`,ageEarly:(t,n)=>`המסלול מונח ${t}, פחות מהשהייה של ${n} דק'`,setAgeAl:'התראה כשמסלול מוכן לגישוש (ובעוד 2 דקות)',liveLaying:(n,by)=>`מתחילים להניח את מסלול ${n}${by?' ('+by+')':''}`,nearTrack:(n,m)=>`זהירות: מסלול ${n} במרחק ${m} מ'`,setNear:'התראה כשמתקרבים למסלול אחר (מבחנים)',offTitle:'מפה בלי קליטה',offNote:'שמרו מראש את תצלום האוויר של השטח, כדי שהמפה תופיע גם בלי קליטה. מה שכבר ראיתם על המפה נשמר גם הוא, ובמבחן שטח המבחן נשמר לבד.',offSave:'שמירת האזור שעל המסך',offSaving:(a,b)=>`שומר… ${a} מתוך ${b}`,offNone:'עוד לא נשמרו אזורים.',offHave:(n,mb)=>`${n===1?'נשמר אזור אחד':'נשמרו '+n+' אזורים'} · \u2066${mb} MB\u2069`,offClear:'מחיקת המפות השמורות',offClearAsk:'למחוק את כל המפות השמורות מהטלפון? אפשר לשמור אותן שוב כשיש קליטה.',offNeedMap:'כדי לבחור אזור, פתחו קודם את המפה (הנחה או מעקב) והזיזו אותה אל השטח.',offBig:'האזור גדול מדי לשמירה. התקרבו לשטח עצמו ונסו שוב.',offDone:n=>`האזור נשמר (${n} חלקי מפה). המפה תופיע גם בלי קליטה.`,offTrialDone:'מפת שטח המבחן נשמרה לשימוש בלי קליטה.',offNoNet:'צריך קליטה כדי לשמור אזור. נסו שוב כשיש.',offFail:'השמירה לא הצליחה בדפדפן הזה.',nearOff:'כבוי',
+  liveLaid:n=>`מסלול ${n} הונח`,grpTitle:'קבוצות ומסלולים משותפים',grpSub0:'צרו קבוצה למועדון או לחברים, ותראו איפה הניחו מסלולים',grpSubN:n=>`הקבוצות שלך: ${n}`,grpIntro:'מסלול ששומרים מופיע 24 שעות על המפה של חברי הקבוצות שבוחרים בשמירה, או של כל מי שבסביבה. רואים רק את הקו, השם הפרטי ומתי הונח, בלי חפצים והערות.',grpNew:'שם לקבוצה חדשה',grpMake:'צור קבוצה',grpNone:'עוד אין לך קבוצות.',grpMembers:n=>n===1?'חבר אחד':`${n} חברים`,grpYours:'בניהולך',grpInvite:'הזמנה',grpInviteText:n=>`הצטרפו לקבוצה "${n}" באפליקציית הגישוש`,grpLeave:'יציאה',grpDelete:'מחיקה',grpLeaveAsk:n=>`לצאת מהקבוצה "${n}"?`,grpDeleteAsk:n=>`למחוק את הקבוצה "${n}" לכל החברים?`,grpFail:'הפעולה לא הצליחה. בדקו את החיבור ונסו שוב.',grpMade:n=>`הקבוצה "${n}" נוצרה. שלחו הזמנה לחברים.`,grpNeedAcct:'כדי להשתמש בקבוצות צריך להיות מחוברים לחשבון.',grpOffline:'אין חיבור. אפשר לנהל קבוצות כשיש קליטה.',grpGone:'הקבוצה הזו כבר לא קיימת.',grpAlready:n=>`החשבון כבר בקבוצה "${n}".`,grpJoinAsk:n=>`להצטרף לקבוצה "${n}"? חברי הקבוצה יראו את המסלולים שתבחרו לשתף איתם, ואתם תראו את שלהם.`,grpJoin:'הצטרפות',grpJoined:n=>`הצטרפתם לקבוצה "${n}".`,shareTo:'מי יראה את המסלול (24 שעות)',sharePublic:'כל מי שנמצא בסביבה',shareToNote:'רואים רק את הקו, השם הפרטי ומתי הונח.',setShared:'הצג על המפה מסלולים של אחרים (מ-24 השעות האחרונות)',agoMin:m=>`לפני ${m} דק'`,agoHr:(h,m)=>`לפני ${h}:${m} שע'`,sharedSomeone:'מישהו',nearShared:(n,m)=>`זהירות: המסלול של ${n} במרחק ${m} מ'`,appName:'אפליקציית הגישוש',ageLabel:'זמן השהייה לפני הגישוש',ageNone:'בלי',ageMin:n=>`${n} דק'`,readyIn:(t,n)=>`מוכן בעוד ${t} · השהייה ${n} דק'`,readyNow:n=>`מוכן לגישוש · השהייה ${n} דק'`,ageSoon:n=>`${n}: מוכן לגישוש בעוד 2 דקות`,ageReady:n=>`${n}: מוכן לגישוש`,ageEarly:(t,n)=>`המסלול מונח ${t}, פחות מהשהייה של ${n} דק'`,setAgeAl:'התראה כשמסלול מוכן לגישוש (ובעוד 2 דקות)',liveLaying:(n,by)=>`מתחילים להניח את מסלול ${n}${by?' ('+by+')':''}`,nearTrack:(n,m)=>`זהירות: מסלול ${n} במרחק ${m} מ'`,setNear:'התראה כשמתקרבים למסלול אחר (מבחנים)',offTitle:'מפה בלי קליטה',offNote:'שמרו מראש את תצלום האוויר של השטח, כדי שהמפה תופיע גם בלי קליטה. מה שכבר ראיתם על המפה נשמר גם הוא, ובמבחן שטח המבחן נשמר לבד.',offSave:'שמירת האזור שעל המסך',offSaving:(a,b)=>`שומר… ${a} מתוך ${b}`,offNone:'עוד לא נשמרו אזורים.',offHave:(n,mb)=>`${n===1?'נשמר אזור אחד':'נשמרו '+n+' אזורים'} · \u2066${mb} MB\u2069`,offClear:'מחיקת המפות השמורות',offClearAsk:'למחוק את כל המפות השמורות מהטלפון? אפשר לשמור אותן שוב כשיש קליטה.',offNeedMap:'כדי לבחור אזור, פתחו קודם את המפה (הנחה או מעקב) והזיזו אותה אל השטח.',offBig:'האזור גדול מדי לשמירה. התקרבו לשטח עצמו ונסו שוב.',offDone:n=>`האזור נשמר (${n} חלקי מפה). המפה תופיע גם בלי קליטה.`,offTrialDone:'מפת שטח המבחן נשמרה לשימוש בלי קליטה.',offNoNet:'צריך קליטה כדי לשמור אזור. נסו שוב כשיש.',offFail:'השמירה לא הצליחה בדפדפן הזה.',nearOff:'כבוי',
   toFlag:(m,s)=>`דגל ההתחלה בעוד ${m} מ'${s?', '+s:''}`,atFlag:'אתה בדגל ההתחלה. לחץ "התחל הנחה".',dirAhead:'לפניך',dirBehind:'מאחוריך',dirRight:'מימין',dirLeft:'משמאל',
   trialReady:who=>`${who}. המסלול מסומן בצהוב במקומו בשטח, המסלולים האחרים מסביב: מלאים אם כבר הונחו, חיוורים אם עוד יונחו. לך לדגל ולחץ "התחל הנחה".`,
   trialHint:'לך לאורך הקו הצהוב. אם תתקרב למסלול אחר תקבל התראה. שעת ההתחלה והסיום נרשמות במבחן.',trialMissing:'פרטי המסלול מהמבחן לא נמצאו. פתחו שוב "הנח בשטח" מכרטיס המסלול.',setStats:'שלח נתוני שימוש אנונימיים (בלי מיקום ובלי שמות) כדי לעזור לשפר את האפליקציה',ptNoteBtn:'הערה',ptNoteTitle:'הערה במקום הזה',ptNoteSaved:'ההערה נשמרה במסלול',ptNoteDel:'ההערה נמחקה',nearNote:m=>`הערה בעוד כ-${m} מ'`,sayNote:m=>`הערה בעוד ${m} מטר`,alNotes:'הערות',
@@ -520,7 +549,7 @@ en:{
   quickNotes:['In tall grass','By a bush','On a path','By a pole','In a dip','At a cover change'],
   legSteps:s=>`${s} st`,ofSteps:s=>`of ${s}`,
   stepsU:'steps',trialBase:'Assembly',trialTrackNo:n=>`Track ${n}`,trialTrackName:(n,s)=>`Track ${n} · ${s}`,
-  liveLaid:n=>`Track ${n} is laid`,appName:'Tracking app',ageLabel:'Ageing time before tracking',ageNone:'None',ageMin:n=>`${n} min`,readyIn:(t,n)=>`Ready in ${t} · ageing ${n} min`,readyNow:n=>`Ready to track · ageing ${n} min`,ageSoon:n=>`${n}: ready to track in 2 minutes`,ageReady:n=>`${n}: ready to track`,ageEarly:(t,n)=>`The track has aged ${t}, less than its ${n} min ageing time`,setAgeAl:'Alert when a track is ready to track (and 2 minutes before)',liveLaying:(n,by)=>`Laying started on track ${n}${by?' ('+by+')':''}`,nearTrack:(n,m)=>`Careful: track ${n} is ${m} m away`,setNear:'Alert when close to another track (trials)',offTitle:'Map without signal',offNote:'Save the satellite photo of the field ahead of time, so the map shows even with no signal. What you have already seen on the map is kept too, and a trial\'s field is saved by itself.',offSave:'Save the area on the screen',offSaving:(a,b)=>`Saving… ${a} of ${b}`,offNone:'No areas saved yet.',offHave:(n,mb)=>`${n===1?'1 area saved':n+' areas saved'} · \u2066${mb} MB\u2069`,offClear:'Delete saved maps',offClearAsk:'Delete all saved maps from this phone? You can save them again when you have signal.',offNeedMap:'To pick an area, first open the map (laying or tracking) and move it to the field.',offBig:'The area is too big to save. Zoom in to the field itself and try again.',offDone:n=>`Area saved (${n} map pieces). The map will show without signal.`,offTrialDone:'The trial field\'s map is saved for use without signal.',offNoNet:'Saving an area needs signal. Try again when you have it.',offFail:'Saving did not work in this browser.',nearOff:'Off',
+  liveLaid:n=>`Track ${n} is laid`,grpTitle:'Groups and shared tracks',grpSub0:'Make a group for your club or friends, and see where they laid tracks',grpSubN:n=>`Your groups: ${n}`,grpIntro:'A track you save shows for 24 hours on the map of the groups you pick when saving, or of everyone nearby. They see only the line, your first name and when it was laid, without articles or notes.',grpNew:'Name for a new group',grpMake:'Make group',grpNone:'You have no groups yet.',grpMembers:n=>n===1?'1 member':`${n} members`,grpYours:'You manage it',grpInvite:'Invite',grpInviteText:n=>`Join the group "${n}" in the tracking app`,grpLeave:'Leave',grpDelete:'Delete',grpLeaveAsk:n=>`Leave the group "${n}"?`,grpDeleteAsk:n=>`Delete the group "${n}" for all its members?`,grpFail:'That did not work. Check the connection and try again.',grpMade:n=>`The group "${n}" is made. Send an invitation to your friends.`,grpNeedAcct:'Groups need you to be signed in.',grpOffline:'No connection. Groups can be managed when you have signal.',grpGone:'This group no longer exists.',grpAlready:n=>`You are already in the group "${n}".`,grpJoinAsk:n=>`Join the group "${n}"? Its members will see the tracks you choose to share with them, and you will see theirs.`,grpJoin:'Join',grpJoined:n=>`You joined the group "${n}".`,shareTo:'Who sees this track (24 hours)',sharePublic:'Everyone nearby',shareToNote:'They see only the line, your first name and when it was laid.',setShared:'Show other people\'s tracks on the map (last 24 hours)',agoMin:m=>`${m} min ago`,agoHr:(h,m)=>`${h}:${m} h ago`,sharedSomeone:'Someone',nearShared:(n,m)=>`Careful: ${n}'s track is ${m} m away`,appName:'Tracking app',ageLabel:'Ageing time before tracking',ageNone:'None',ageMin:n=>`${n} min`,readyIn:(t,n)=>`Ready in ${t} · ageing ${n} min`,readyNow:n=>`Ready to track · ageing ${n} min`,ageSoon:n=>`${n}: ready to track in 2 minutes`,ageReady:n=>`${n}: ready to track`,ageEarly:(t,n)=>`The track has aged ${t}, less than its ${n} min ageing time`,setAgeAl:'Alert when a track is ready to track (and 2 minutes before)',liveLaying:(n,by)=>`Laying started on track ${n}${by?' ('+by+')':''}`,nearTrack:(n,m)=>`Careful: track ${n} is ${m} m away`,setNear:'Alert when close to another track (trials)',offTitle:'Map without signal',offNote:'Save the satellite photo of the field ahead of time, so the map shows even with no signal. What you have already seen on the map is kept too, and a trial\'s field is saved by itself.',offSave:'Save the area on the screen',offSaving:(a,b)=>`Saving… ${a} of ${b}`,offNone:'No areas saved yet.',offHave:(n,mb)=>`${n===1?'1 area saved':n+' areas saved'} · \u2066${mb} MB\u2069`,offClear:'Delete saved maps',offClearAsk:'Delete all saved maps from this phone? You can save them again when you have signal.',offNeedMap:'To pick an area, first open the map (laying or tracking) and move it to the field.',offBig:'The area is too big to save. Zoom in to the field itself and try again.',offDone:n=>`Area saved (${n} map pieces). The map will show without signal.`,offTrialDone:'The trial field\'s map is saved for use without signal.',offNoNet:'Saving an area needs signal. Try again when you have it.',offFail:'Saving did not work in this browser.',nearOff:'Off',
   toFlag:(m,s)=>`Start flag in ${m} m${s?', '+s:''}`,atFlag:'You are at the start flag. Tap "Start laying".',dirAhead:'ahead',dirBehind:'behind you',dirRight:'to your right',dirLeft:'to your left',
   trialReady:who=>`${who}. The track is shown in yellow in its place in the field, the other tracks around it: solid if already laid, faint if still to be laid. Walk to the flag and tap "Start laying".`,
   trialHint:'Walk along the yellow line. You get an alert if you come close to another track. Start and finish times are recorded in the trial.',trialMissing:'The track details from the trial were not found. Open "Lay in the field" again from the track card.',setStats:'Send anonymous usage data (no location, no names) to help improve the app',ptNoteBtn:'Note',ptNoteTitle:'Note at this spot',ptNoteSaved:'Note saved on the track',ptNoteDel:'Note deleted',nearNote:m=>`Note in about ${m} m`,sayNote:m=>`Note in ${m} meters`,alNotes:'Notes',
@@ -596,7 +625,7 @@ de:{
   quickNotes:['Im hohen Gras','Am Busch','Auf einem Weg','Am Pfosten','In einer Senke','Am Bewuchswechsel'],
   legSteps:s=>`${s} Schr.`,ofSteps:s=>`von ${s}`,
   stepsU:'Schr.',trialBase:'Sammelpunkt',trialTrackNo:n=>`Fährte ${n}`,trialTrackName:(n,s)=>`Fährte ${n} · ${s}`,
-  liveLaid:n=>`Fährte ${n} ist gelegt`,appName:'Fährten-App',ageLabel:'Liegezeit vor dem Ausarbeiten',ageNone:'Keine',ageMin:n=>`${n} Min.`,readyIn:(t,n)=>`Bereit in ${t} · Liegezeit ${n} Min.`,readyNow:n=>`Bereit zum Ausarbeiten · Liegezeit ${n} Min.`,ageSoon:n=>`${n}: in 2 Minuten bereit zum Ausarbeiten`,ageReady:n=>`${n}: bereit zum Ausarbeiten`,ageEarly:(t,n)=>`Die Fährte liegt seit ${t}, kürzer als ihre Liegezeit von ${n} Min.`,setAgeAl:'Hinweis, wenn eine Fährte bereit ist (und 2 Minuten vorher)',liveLaying:(n,by)=>`Fährte ${n} wird jetzt gelegt${by?' ('+by+')':''}`,nearTrack:(n,m)=>`Achtung: Fährte ${n} ist ${m} m entfernt`,setNear:'Hinweis bei Nähe zu einer anderen Fährte (Prüfungen)',offTitle:'Karte ohne Empfang',offNote:'Speichere das Luftbild des Geländes vorher, damit die Karte auch ohne Empfang erscheint. Was du schon auf der Karte gesehen hast, bleibt ebenfalls gespeichert, und das Prüfungsgelände wird von selbst gespeichert.',offSave:'Bereich auf dem Bildschirm speichern',offSaving:(a,b)=>`Speichere… ${a} von ${b}`,offNone:'Noch keine Bereiche gespeichert.',offHave:(n,mb)=>`${n===1?'1 Bereich gespeichert':n+' Bereiche gespeichert'} · \u2066${mb} MB\u2069`,offClear:'Gespeicherte Karten löschen',offClearAsk:'Alle gespeicherten Karten von diesem Handy löschen? Du kannst sie mit Empfang wieder speichern.',offNeedMap:'Um einen Bereich zu wählen, öffne zuerst die Karte (Legen oder Verfolgen) und schiebe sie zum Gelände.',offBig:'Der Bereich ist zu groß zum Speichern. Zoome näher an das Gelände und versuche es erneut.',offDone:n=>`Bereich gespeichert (${n} Kartenteile). Die Karte erscheint auch ohne Empfang.`,offTrialDone:'Die Karte des Prüfungsgeländes ist für die Nutzung ohne Empfang gespeichert.',offNoNet:'Zum Speichern braucht es Empfang. Versuche es erneut, wenn du welchen hast.',offFail:'Speichern hat in diesem Browser nicht funktioniert.',nearOff:'Aus',
+  liveLaid:n=>`Fährte ${n} ist gelegt`,grpTitle:'Gruppen und geteilte Fährten',grpSub0:'Erstelle eine Gruppe für deinen Verein oder Freunde und sieh, wo sie Fährten gelegt haben',grpSubN:n=>`Deine Gruppen: ${n}`,grpIntro:'Eine gespeicherte Fährte erscheint 24 Stunden auf der Karte der Gruppen, die du beim Speichern wählst, oder bei allen in der Nähe. Sie sehen nur die Linie, deinen Vornamen und wann sie gelegt wurde, ohne Gegenstände und Notizen.',grpNew:'Name für eine neue Gruppe',grpMake:'Gruppe erstellen',grpNone:'Du hast noch keine Gruppen.',grpMembers:n=>n===1?'1 Mitglied':`${n} Mitglieder`,grpYours:'Von dir verwaltet',grpInvite:'Einladen',grpInviteText:n=>`Tritt der Gruppe „${n}“ in der Fährten-App bei`,grpLeave:'Verlassen',grpDelete:'Löschen',grpLeaveAsk:n=>`Die Gruppe „${n}“ verlassen?`,grpDeleteAsk:n=>`Die Gruppe „${n}“ für alle Mitglieder löschen?`,grpFail:'Das hat nicht geklappt. Prüfe die Verbindung und versuche es erneut.',grpMade:n=>`Die Gruppe „${n}“ ist erstellt. Schicke deinen Freunden eine Einladung.`,grpNeedAcct:'Für Gruppen musst du angemeldet sein.',grpOffline:'Keine Verbindung. Gruppen lassen sich mit Empfang verwalten.',grpGone:'Diese Gruppe gibt es nicht mehr.',grpAlready:n=>`Du bist schon in der Gruppe „${n}“.`,grpJoinAsk:n=>`Der Gruppe „${n}“ beitreten? Ihre Mitglieder sehen die Fährten, die du mit ihnen teilst, und du siehst ihre.`,grpJoin:'Beitreten',grpJoined:n=>`Du bist der Gruppe „${n}“ beigetreten.`,shareTo:'Wer sieht diese Fährte (24 Stunden)',sharePublic:'Alle in der Nähe',shareToNote:'Sie sehen nur die Linie, deinen Vornamen und wann sie gelegt wurde.',setShared:'Fährten anderer auf der Karte zeigen (letzte 24 Stunden)',agoMin:m=>`vor ${m} Min.`,agoHr:(h,m)=>`vor ${h}:${m} Std.`,sharedSomeone:'Jemand',nearShared:(n,m)=>`Achtung: Fährte von ${n} ist ${m} m entfernt`,appName:'Fährten-App',ageLabel:'Liegezeit vor dem Ausarbeiten',ageNone:'Keine',ageMin:n=>`${n} Min.`,readyIn:(t,n)=>`Bereit in ${t} · Liegezeit ${n} Min.`,readyNow:n=>`Bereit zum Ausarbeiten · Liegezeit ${n} Min.`,ageSoon:n=>`${n}: in 2 Minuten bereit zum Ausarbeiten`,ageReady:n=>`${n}: bereit zum Ausarbeiten`,ageEarly:(t,n)=>`Die Fährte liegt seit ${t}, kürzer als ihre Liegezeit von ${n} Min.`,setAgeAl:'Hinweis, wenn eine Fährte bereit ist (und 2 Minuten vorher)',liveLaying:(n,by)=>`Fährte ${n} wird jetzt gelegt${by?' ('+by+')':''}`,nearTrack:(n,m)=>`Achtung: Fährte ${n} ist ${m} m entfernt`,setNear:'Hinweis bei Nähe zu einer anderen Fährte (Prüfungen)',offTitle:'Karte ohne Empfang',offNote:'Speichere das Luftbild des Geländes vorher, damit die Karte auch ohne Empfang erscheint. Was du schon auf der Karte gesehen hast, bleibt ebenfalls gespeichert, und das Prüfungsgelände wird von selbst gespeichert.',offSave:'Bereich auf dem Bildschirm speichern',offSaving:(a,b)=>`Speichere… ${a} von ${b}`,offNone:'Noch keine Bereiche gespeichert.',offHave:(n,mb)=>`${n===1?'1 Bereich gespeichert':n+' Bereiche gespeichert'} · \u2066${mb} MB\u2069`,offClear:'Gespeicherte Karten löschen',offClearAsk:'Alle gespeicherten Karten von diesem Handy löschen? Du kannst sie mit Empfang wieder speichern.',offNeedMap:'Um einen Bereich zu wählen, öffne zuerst die Karte (Legen oder Verfolgen) und schiebe sie zum Gelände.',offBig:'Der Bereich ist zu groß zum Speichern. Zoome näher an das Gelände und versuche es erneut.',offDone:n=>`Bereich gespeichert (${n} Kartenteile). Die Karte erscheint auch ohne Empfang.`,offTrialDone:'Die Karte des Prüfungsgeländes ist für die Nutzung ohne Empfang gespeichert.',offNoNet:'Zum Speichern braucht es Empfang. Versuche es erneut, wenn du welchen hast.',offFail:'Speichern hat in diesem Browser nicht funktioniert.',nearOff:'Aus',
   toFlag:(m,s)=>`Abgangsschild in ${m} m${s?', '+s:''}`,atFlag:'Du stehst am Abgangsschild. Tippe auf „Legen starten“.',dirAhead:'vor dir',dirBehind:'hinter dir',dirRight:'rechts von dir',dirLeft:'links von dir',
   trialReady:who=>`${who}. Die Fährte ist gelb an ihrem Platz im Gelände eingezeichnet, die anderen Fährten ringsum: kräftig, wenn schon gelegt, blass, wenn sie noch gelegt werden. Geh zum Schild und tippe auf „Legen starten“.`,
   trialHint:'Geh entlang der gelben Linie. Kommst du einer anderen Fährte nahe, bekommst du einen Hinweis. Beginn und Ende werden in der Prüfung erfasst.',trialMissing:'Die Fährtendaten aus der Prüfung wurden nicht gefunden. Öffne „Im Gelände legen“ erneut von der Fährtenkarte.',setStats:'Anonyme Nutzungsdaten senden (ohne Standort und Namen), um die App zu verbessern',ptNoteBtn:'Notiz',ptNoteTitle:'Notiz an dieser Stelle',ptNoteSaved:'Notiz auf der Fährte gespeichert',ptNoteDel:'Notiz gelöscht',nearNote:m=>`Notiz in ca. ${m} m`,sayNote:m=>`Notiz in ${m} Metern`,alNotes:'Notizen',
@@ -785,14 +814,14 @@ function renderHome(){
     setBtn(li.querySelector('.go'),done?'check':'paw',done?T('viewResult'):T('follow'));setBtn(li.querySelector('.rm'),'trash',T('del'));
     setBtn(li.querySelector('.sh'),'share',T('share'));li.querySelector('.sh').onclick=()=>shareTrack(tr);
     li.querySelector('.go').onclick=()=>{startCompass();startFollow(tr.id)};
-    li.querySelector('.rm').onclick=async()=>{if(await ask(T('delAsk',tr.name),T('del'))){ev('track_deleted',{runs:(tr.runs||[]).length});saveTracks(tracks().filter(x=>x.id!==tr.id));renderHome()}};
+    li.querySelector('.rm').onclick=async()=>{if(await ask(T('delAsk',tr.name),T('del'))){ev('track_deleted',{runs:(tr.runs||[]).length});if(tr.shared)unpublishTrack(tr);saveTracks(tracks().filter(x=>x.id!==tr.id));renderHome()}};
     ul.appendChild(li);
   });
   const lay=draftLay(),run=draftRun();
   $('draftBox').hidden=!(lay||run);
   if(lay)$('draftText').textContent=T('draftLay');
   else if(run){const tr=tracks().find(x=>x.id===run.id);$('draftText').textContent=T('draftRun',tr?tr.name:'');}
-  clearInterval(tick);tick=setInterval(tickHome,1000);tickHome();scheduleAging();
+  clearInterval(tick);tick=setInterval(tickHome,1000);tickHome();scheduleAging();grpSub();$('grpBtn').hidden=!acct();if(acct())grpRefresh().then(grpSub);shFlush();
 }
 function tickHome(){
   document.querySelectorAll('#list .age').forEach(e=>{e.lastChild.textContent=e.dataset.run?T('trackedAfter',fmtT(+e.dataset.run)):T('agedFor',fmtT(Date.now()-+e.dataset.start))});
@@ -854,8 +883,11 @@ function ensureMap(){
     style:{version:8,sources:{
       sat:{type:'raster',tiles:['https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}'],tileSize:256,maxzoom:19,attribution:'Imagery © Esri'},
       osm:{type:'raster',tiles:['https://tile.openstreetmap.org/{z}/{x}/{y}.png'],tileSize:256,maxzoom:19,attribution:'© OpenStreetMap'},
-      acc:{type:'geojson',data:{type:'FeatureCollection',features:[]}}},
+      acc:{type:'geojson',data:{type:'FeatureCollection',features:[]}},
+      shared:{type:'geojson',data:{type:'FeatureCollection',features:[]}}},
       layers:[{id:'sat',type:'raster',source:'sat'},{id:'osm',type:'raster',source:'osm',layout:{visibility:'none'}},
+        {id:'shared-c',type:'line',source:'shared',layout:{'line-join':'round','line-cap':'round'},paint:{'line-color':'#fff','line-width':6,'line-opacity':['*',0.8,['get','op']]}},
+        {id:'shared',type:'line',source:'shared',layout:{'line-join':'round','line-cap':'round'},paint:{'line-color':'#6C4AB6','line-width':3.5,'line-opacity':['get','op']}},
         {id:'acc-fill',type:'fill',source:'acc',paint:{'fill-color':'#1F6FEB','fill-opacity':0.08}},
         {id:'acc-line',type:'line',source:'acc',paint:{'line-color':'#1F6FEB','line-width':1}}]}});
   map.addControl(new maplibregl.NavigationControl({showCompass:true,visualizePitch:false}),'bottom-right');
@@ -990,6 +1022,7 @@ const IC={
   gps:'<circle cx="12" cy="12" r="3" fill="currentColor" stroke="none"/><circle cx="12" cy="12" r="8"/><path d="M12 1v3M12 20v3M1 12h3M20 12h3"/>',
   warn:'<path d="M12 3l10 18H2z"/><path d="M12 10v5M12 18v.3" stroke-width="2.6"/>',
   clock:'<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',
+  group:'<circle cx="9" cy="8" r="3.2"/><path d="M3 19c0-3.3 2.7-5.5 6-5.5s6 2.2 6 5.5"/><circle cx="17" cy="9" r="2.6"/><path d="M16.5 13.6c2.6.2 4.5 2.1 4.5 4.9"/>',
   info:'<circle cx="12" cy="12" r="9.5"/><path d="M12 11v6M12 7.5v.3" stroke-width="2.6"/>'
 };
 const icon=n=>`<svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${IC[n]||''}</svg>`;
@@ -1110,7 +1143,7 @@ function setStats(items){$('stats').innerHTML=items.map(([k,v,c,sub])=>`<div cla
 function openScreen(title){
   $('noteChip').hidden=true;$('foodBtn').hidden=true;$('missBtn').hidden=true;$('ptNoteBtn').hidden=true;$('screen').querySelector('.bottom').classList.remove('pair');if($('sumDlg').open)$('sumDlg').close();$('screen').querySelector('.bottom').classList.remove('three');
   freeRot=false;
-  $('home').hidden=true;$('screen').hidden=false;$('sTitle').textContent=title;
+  $('home').hidden=true;$('screen').hidden=false;$('sTitle').textContent=title;setTimeout(sharedShow,300);
   ensureMap();clearInterval(tick);
   setBtn($('layerBtn'),'layers',sat?T('layerMap'):T('layerSat'));
   keepAwake(true);
@@ -1129,6 +1162,7 @@ function startLay(draft,newPlan){
   startGps((p,acc,t)=>{
     if(lay&&acc<=GOOD_ACC){const last=lay.pts[lay.pts.length-1];if(!last||hav(last,p)>=2){lay.pts.push([p[0],p[1],t]);store('gps-lay',JSON.stringify(lay));drawLay()}}
     if(plan&&(lay||plan.kind==='trial'))planFix(p);
+    sharedNear(p);sharedMaybeRefresh(p);
     renderLay();
   });
   clearInterval(tick);tick=setInterval(renderLay,1000);
@@ -1359,6 +1393,7 @@ function layMain(){
   $('nameIn').value=plan?`${plan.name} · ${when}`:T('defName',when);$('nameIn').dataset.def=$('nameIn').value;
   $('saveMeta').textContent=T('saveMeta',m,steps(m),lay.arts.length,fmtT(lay.end-lay.start));
   const want=planAging()||cfg.aging||0,opts=[0,10,15,20,30,45,60,90,120,180];if(!opts.includes(want))opts.push(want);
+  fillShareTo();
   $('ageIn').innerHTML=opts.sort((a,b)=>a-b).map(v=>`<option value="${v}">${v?T('ageMin',v):T('ageNone')}</option>`).join('');$('ageIn').value=String(want);
   $('saveDlg').showModal();setTimeout(()=>$('nameIn').select(),50);
 }
@@ -1423,10 +1458,155 @@ $('saveForm').onsubmit=e=>{
   const tr={id:'t'+Date.now().toString(36),name,start:lay.start,end:lay.end,pts:lay.pts,arts:lay.arts.map(a=>Object.assign({ll:a.ll,cum:a.cum,t:a.t},a.note?{note:a.note}:{})),runs:[],trial:plan&&plan.kind==='trial'?{id:plan.pkg.target.id,no:plan.pkg.target.no,level:plan.pkg.target.short}:undefined,food:(lay.food||[]).map(f=>({ll:f.ll,cum:f.cum,t:f.t})),notes:(lay.notes||[]).map(n=>({ll:n.ll,cum:n.cum,t:n.t,text:n.text})),plan:plan?{code:plan.code,name:plan.name}:undefined,aging:+$('ageIn').value||undefined};
   if(tr.aging){cfg.aging=tr.aging;try{localStorage.setItem('gps-settings',JSON.stringify(cfg))}catch(e){}askNotify()}
   ev('track_saved',{steps:steps(pathLen(tr.pts)),articles:tr.arts.length,articles_with_notes:tr.arts.filter(a=>a.note).length,food:tr.food.length,notes:tr.notes.length,minutes:Math.round((tr.end-tr.start)/60000),from_plan:!!tr.plan,renamed:name!==$('nameIn').dataset.def});
+  const to=readShareTo();if(to){tr.shared=to;publishTrack(tr)}
   const all=tracks();all.push(tr);saveTracks(all);drop('gps-lay');lay=null;plan=null;$('saveDlg').close();$('noteChip').hidden=true;
   stopGps();keepAwake(false);clearMap();toast(T('saved'));renderHome();
 };
 $('saveDiscard').onclick=async()=>{$('saveDlg').close();if(await ask(T('discardAsk'),T('discardYes'))){ev('track_discarded');trialMark('clear');drop('gps-lay');lay=null;plan=null;stopGps();keepAwake(false);clearMap();renderHome()}else $('saveDlg').showModal()};
+
+/* ---------- groups, and laid tracks shared with them for 24 hours ----------
+   (supabase/groups.sql) A group is a club or a few friends, joined by a link. When saving a track, the person
+   picks which groups see it, and/or everyone nearby. Others see the line, the first name and when it was laid,
+   in purple, for 24 hours; while laying, the phone warns when coming close to one (same distance as in trials).
+   Shares and removals made with no signal wait in a queue; the tracks last seen stay on the phone. */
+const GRP_KEY='gps-groups',SH_KEY='gps-shared-cache',SHQ_KEY='gps-share-queue',SH_HOURS=24;
+function acct(){const a=window.account;return a&&a.enabled&&a.user&&a.client?a:null}
+function myFirst(){const a=window.account;return ((a&&a.user&&a.user.name)||'').split(/[\s@]/)[0].slice(0,60)}
+function rid(n){const abc='ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz23456789',b=new Uint8Array(n);crypto.getRandomValues(b);return Array.from(b,x=>abc[x%abc.length]).join('')}
+function grpCached(){try{return JSON.parse(load(GRP_KEY)||'[]')}catch(e){return[]}}
+async function grpRefresh(){
+  const a=acct();if(!a||!navigator.onLine)return grpCached();
+  try{const c=await a.client(),r=await c.from('groups').select('id,name,owner');if(r.error)throw r.error;
+    const m=await c.from('group_members').select('group_id');const cnt={};(m.data||[]).forEach(x=>cnt[x.group_id]=(cnt[x.group_id]||0)+1);
+    const list=(r.data||[]).map(g=>({id:g.id,name:g.name,mine:g.owner===a.user.id,n:cnt[g.id]||1})).sort((x,y)=>x.name.localeCompare(y.name));
+    store(GRP_KEY,JSON.stringify(list));return list}catch(e){return grpCached()}
+}
+const grpLink=id=>location.origin+location.pathname+'#group='+id;
+function grpSub(){const g=grpCached();$('grpSub').textContent=g.length?T('grpSubN',g.map(x=>x.name).join(', ')):T('grpSub0')}
+async function grpRender(){
+  const ul=$('grpList'),a=acct();
+  $('grpNote').hidden=!!(a&&navigator.onLine);$('grpNote').textContent=!a?T('grpNeedAcct'):T('grpOffline');
+  $('grpMake').disabled=$('grpName').disabled=!(a&&navigator.onLine);
+  const list=await grpRefresh();ul.innerHTML='';
+  list.forEach(g=>{const li=document.createElement('li');
+    li.innerHTML='<b></b><button type="button" class="btn ghost inv"></button><button type="button" class="btn ghost out"></button><small></small>';
+    li.querySelector('b').textContent=g.name;li.querySelector('small').textContent=T('grpMembers',g.n)+(g.mine?' · '+T('grpYours'):'');
+    const inv=li.querySelector('.inv');inv.textContent=T('grpInvite');inv.onclick=async()=>{const url=grpLink(g.id);ev('group_invite');
+      if(navigator.share){try{await navigator.share({title:g.name,text:T('grpInviteText',g.name),url});return}catch(e){if(e&&e.name==='AbortError')return}}
+      try{await navigator.clipboard.writeText(url);toast(T('linkCopied'))}catch(e){prompt('',url)}};
+    const out=li.querySelector('.out');out.textContent=g.mine?T('grpDelete'):T('grpLeave');
+    out.onclick=async()=>{if(!await ask(g.mine?T('grpDeleteAsk',g.name):T('grpLeaveAsk',g.name),g.mine?T('grpDelete'):T('grpLeave')))return;
+      try{const c=await a.client();const r=g.mine?await c.from('groups').delete().eq('id',g.id):await c.from('group_members').delete().eq('group_id',g.id).eq('user_id',a.user.id);if(r.error)throw r.error;
+        cfg.shareGroups=(cfg.shareGroups||[]).filter(x=>x!==g.id);store('gps-settings',JSON.stringify(cfg));ev(g.mine?'group_deleted':'group_left');grpRender();grpSub();sharedShow(true)}catch(e){toast(T('grpFail'))}};
+    ul.appendChild(li)});
+  if(!list.length){const li=document.createElement('li');li.className='small';li.textContent=T('grpNone');ul.appendChild(li)}
+}
+$('grpBtn').onclick=()=>{$('grpDlg').showModal();grpRender()};
+$('grpClose').onclick=()=>$('grpDlg').close();
+$('grpMake').onclick=async()=>{
+  const name=$('grpName').value.trim();if(!name){$('grpName').focus();return}
+  const a=acct();if(!a)return;const id=rid(16);
+  try{const c=await a.client();let r=await c.from('groups').insert({id,name});if(r.error)throw r.error;r=await c.rpc('group_join',{p_id:id,p_name:myFirst()});if(r.error)throw r.error;
+    cfg.shareGroups=(cfg.shareGroups||[]).concat([id]);store('gps-settings',JSON.stringify(cfg));
+    $('grpName').value='';ev('group_created');await grpRender();grpSub();toast(T('grpMade',name))}catch(e){toast(T('grpFail'))}
+};
+function checkGroupInvite(){
+  const m=/^#group=([A-Za-z0-9]{12,32})$/.exec(location.hash);if(!m)return false;
+  history.replaceState(null,'',location.pathname+location.search);
+  (async()=>{
+    for(let i=0;i<60&&!acct();i++)await new Promise(r=>setTimeout(r,200));
+    const a=acct();if(!a)return toast(T('grpNeedAcct'));
+    try{const c=await a.client(),pk=await c.rpc('group_peek',{p_id:m[1]});if(pk.error)throw pk.error;if(!pk.data)return toast(T('grpGone'));
+      if(grpCached().some(g=>g.id===m[1]))return toast(T('grpAlready',pk.data));
+      if(!await ask(T('grpJoinAsk',pk.data),T('grpJoin')))return;
+      const r=await c.rpc('group_join',{p_id:m[1],p_name:myFirst()});if(r.error||!r.data)throw r.error||0;
+      cfg.shareGroups=(cfg.shareGroups||[]).concat([m[1]]);store('gps-settings',JSON.stringify(cfg));
+      ev('group_joined');await grpRefresh();grpSub();toast(T('grpJoined',pk.data));sharedShow(true)}catch(e){toast(T('grpFail'))}
+  })();
+  return true;
+}
+// --- sharing a saved track
+function fillShareTo(){
+  const box=$('shareTo'),opts=$('shareOpts'),a=acct();box.hidden=!a;if(!a)return;
+  const gs=grpCached(),sel=cfg.shareGroups||gs.map(g=>g.id);
+  opts.innerHTML=gs.map(g=>`<label class="chk"><input type="checkbox" data-g="${g.id}"${sel.includes(g.id)?' checked':''}><span></span></label>`).join('')+
+    `<label class="chk"><input type="checkbox" id="sharePub"${cfg.sharePublic?' checked':''}><span>${T('sharePublic')}</span></label>`;
+  gs.forEach((g,i)=>{opts.querySelectorAll('label span')[i].textContent=g.name});
+}
+function readShareTo(){
+  if($('shareTo').hidden)return null;
+  const groups=[...$('shareOpts').querySelectorAll('input[data-g]')].filter(x=>x.checked).map(x=>x.dataset.g),pub=$('sharePub').checked;
+  cfg.shareGroups=groups;cfg.sharePublic=pub;store('gps-settings',JSON.stringify(cfg));
+  return groups.length||pub?{groups,public:pub}:null;
+}
+function shQ(){try{return JSON.parse(load(SHQ_KEY)||'[]')}catch(e){return[]}}
+function shRow(tr){
+  const P=projector(tr.pts[0]),idx=rdp(tr.pts.map(P),1),line=idx.map(i=>[+tr.pts[i][0].toFixed(6),+tr.pts[i][1].toFixed(6)]);
+  const la=line.map(p=>p[0]),ln=line.map(p=>p[1]),at=tr.end||tr.start;
+  return{line,min_lat:Math.min(...la),max_lat:Math.max(...la),min_lng:Math.min(...ln),max_lng:Math.max(...ln),laid_at:new Date(at).toISOString(),expires_at:new Date(at+SH_HOURS*3600000).toISOString()};
+}
+function publishTrack(tr){
+  const a=acct();if(!a)return;const r=shRow(tr);
+  if(Date.parse(r.expires_at)<Date.now())return;
+  const row=Object.assign({id:a.user.id.slice(0,8)+'-'+tr.id,owner_name:myFirst(),groups:tr.shared.groups,public:tr.shared.public},r);
+  store(SHQ_KEY,JSON.stringify(shQ().filter(x=>x.id!==row.id).concat([{op:'up',id:row.id,row}])));
+  ev('track_shared',{groups:tr.shared.groups.length,public:tr.shared.public});shFlush();
+}
+function unpublishTrack(tr){
+  const a=acct();if(!a)return;const id=a.user.id.slice(0,8)+'-'+tr.id;
+  store(SHQ_KEY,JSON.stringify(shQ().filter(x=>x.id!==id).concat([{op:'del',id}])));shFlush();
+}
+let shFlushing=false;
+async function shFlush(){
+  const a=acct();if(!a||!navigator.onLine||shFlushing||!shQ().length)return;shFlushing=true;
+  try{const c=await a.client();
+    for(const q of shQ()){
+      const r=q.op==='up'?await c.from('shared_tracks').upsert(q.row):await c.from('shared_tracks').delete().eq('id',q.id);
+      if(r.error&&!/violates row-level security|policy/i.test(r.error.message||''))throw r.error;
+      store(SHQ_KEY,JSON.stringify(shQ().filter(x=>!(x.id===q.id&&x.op===q.op))));
+    }}catch(e){}finally{shFlushing=false}
+}
+window.addEventListener('online',()=>{shFlush();sharedShow(true)});
+window.addEventListener('trk-account',()=>{if(!mode&&!$('home').hidden)renderHome()});
+// --- others' tracks on the map
+let shRows=[],shMk=[],shAt=0,shCenter=null,shBusy=false;
+function shCached(){try{const c=JSON.parse(load(SH_KEY)||'null');return c&&Array.isArray(c.rows)?c.rows:[]}catch(e){return[]}}
+function shLive(rows){const now=Date.now();return rows.filter(r=>Date.parse(r.laid_at)+SH_HOURS*3600000>now)}
+function shAgo(r){const m=Math.max(0,Math.round((Date.now()-Date.parse(r.laid_at))/60000));return m<60?T('agoMin',m):T('agoHr',Math.floor(m/60),String(m%60).padStart(2,'0'))}
+function sharedDraw(){
+  if(!map)return;shMk.splice(0).forEach(m=>m.remove());
+  const rows=cfg.showShared===false?[]:shLive(shRows.length?shRows:shCached());
+  const feats=rows.map(r=>{const h=(Date.now()-Date.parse(r.laid_at))/3600000;return{type:'Feature',properties:{op:h<3?0.95:h<8?0.75:0.5},geometry:{type:'LineString',coordinates:r.line.map(p=>[p[1],p[0]])}}});
+  whenReady(()=>{const s=map.getSource('shared');s&&s.setData({type:'FeatureCollection',features:feats})});
+  rows.forEach(r=>{const p=r.line[Math.floor(r.line.length/2)],el=document.createElement('div');el.className='mk-shared';el.textContent=(r.owner_name||T('sharedSomeone'))+' · '+shAgo(r);
+    whenReady(()=>shMk.push(new maplibregl.Marker({element:el}).setLngLat([p[1],p[0]]).addTo(map)))});
+}
+async function sharedShow(force){
+  sharedDraw();
+  const a=acct(),c0=lastPos||(map&&map.getCenter&&[map.getCenter().lat,map.getCenter().lng]);
+  if(!a||!navigator.onLine||!c0||shBusy||cfg.showShared===false)return;
+  if(!force&&Date.now()-shAt<60000&&shCenter&&hav(shCenter,c0)<1500)return;
+  shBusy=true;
+  try{shFlush();const c=await a.client(),d=0.03,dl=0.03/Math.cos(c0[0]*Math.PI/180);
+    const r=await c.from('shared_tracks').select('id,owner_name,line,laid_at').gt('expires_at',new Date().toISOString()).neq('owner',a.user.id)
+      .gte('max_lat',c0[0]-d).lte('min_lat',c0[0]+d).gte('max_lng',c0[1]-dl).lte('min_lng',c0[1]+dl).limit(200);
+    if(r.error)throw r.error;
+    shRows=r.data||[];shAt=Date.now();shCenter=c0;store(SH_KEY,JSON.stringify({at:shAt,rows:shRows}));sharedDraw();
+  }catch(e){}finally{shBusy=false}
+}
+function sharedMaybeRefresh(p){if(Date.now()-shAt>60000||!shCenter||hav(shCenter,p)>1500)sharedShow()}
+setInterval(()=>{if(mode)sharedShow()},60000);
+// close to someone else's track while laying: an alert once, again after moving away and coming back
+let shWarned={};
+function sharedNear(p){
+  if(!lay||!cfg.near||cfg.showShared===false)return;
+  const rows=shLive(shRows.length?shRows:shCached());if(!rows.length)return;
+  const P=projector(p);let best=null;
+  rows.forEach(r=>{const L=r.line.map(P);let d=1e9;for(let i=1;i<L.length;i++){const a=L[i-1],b=L[i],dx=b[0]-a[0],dy=b[1]-a[1],l2=dx*dx+dy*dy;let f=l2?((-a[0])*dx+(-a[1])*dy)/l2:0;f=Math.max(0,Math.min(1,f));d=Math.min(d,Math.hypot(a[0]+f*dx,a[1]+f*dy))}
+    if(d>cfg.near+5)delete shWarned[r.id];if(!best||d<best.d)best={d,r}});
+  if(best&&best.d<cfg.near&&!shWarned[best.r.id]){shWarned[best.r.id]=1;
+    const msg=T('nearShared',best.r.owner_name||T('sharedSomeone'),Math.round(best.d));alertNow(cfg.alert==='none'?'vibrate':cfg.alert,msg,'near');toast(msg);ev('near_shared_track')}
+}
 
 /* ---------- following ---------- */
 // state while tracking: {id,start,age,found:[],missed:[],path:[[lat,lng,t,dev]],prog}
@@ -1616,7 +1796,7 @@ function fillSettings(){
   dist.innerHTML=[5,10,15,20,30].map(v=>`<option value="${v}">${T('m',v)}</option>`).join('');
   lead.innerHTML=[0,5,10].map(v=>`<option value="${v}">${v?T('m',v):T('lead0')}</option>`).join('');
   $('sAlert').value=cfg.alert;dist.value=cfg.alertDist;lead.value=cfg.lead;$('sRotate').checked=cfg.rotate;$('sLine').value=cfg.line;$('sAlT').checked=cfg.alT;$('sAlA').checked=cfg.alA;$('sAlF').checked=cfg.alF;$('sAlN').checked=cfg.alN;$('sAuto').checked=cfg.auto;
-  $('sNear').innerHTML=[0,10,15,20,25,30,40].map(v=>`<option value="${v}">${v?T('m',v):T('nearOff')}</option>`).join('');$('sNear').value=String(cfg.near);$('sAgeAl').checked=cfg.ageAlert!==false;$('sStats').checked=(()=>{try{return localStorage.getItem('trk-analytics')!=='off'}catch(e){return true}})();
+  $('sNear').innerHTML=[0,10,15,20,25,30,40].map(v=>`<option value="${v}">${v?T('m',v):T('nearOff')}</option>`).join('');$('sNear').value=String(cfg.near);$('sAgeAl').checked=cfg.ageAlert!==false;$('sShared').checked=cfg.showShared!==false;$('sStats').checked=(()=>{try{return localStorage.getItem('trk-analytics')!=='off'}catch(e){return true}})();
 }
 function openSettings(){fillSettings();fillOffline();$('setDlg').showModal()}
 $('offSave').onclick=async()=>{
@@ -1630,7 +1810,7 @@ $('offClear').onclick=async()=>{if(!await ask(T('offClearAsk'),T('offClear')))re
 $('setBtnHome').onclick=openSettings;$('setBtn').onclick=openSettings;
 $('setForm').onsubmit=e=>{
   e.preventDefault();
-  cfg={alert:$('sAlert').value,alertDist:+$('sAlertDist').value,lead:+$('sLead').value,rotate:$('sRotate').checked,line:$('sLine').value,alT:$('sAlT').checked,alA:$('sAlA').checked,alF:$('sAlF').checked,alN:$('sAlN').checked,near:+$('sNear').value,auto:$('sAuto').checked,ageAlert:$('sAgeAl').checked,aging:cfg.aging||0};restyleLines();
+  cfg={alert:$('sAlert').value,alertDist:+$('sAlertDist').value,lead:+$('sLead').value,rotate:$('sRotate').checked,line:$('sLine').value,alT:$('sAlT').checked,alA:$('sAlA').checked,alF:$('sAlF').checked,alN:$('sAlN').checked,near:+$('sNear').value,auto:$('sAuto').checked,ageAlert:$('sAgeAl').checked,aging:cfg.aging||0,showShared:$('sShared').checked,shareGroups:cfg.shareGroups,sharePublic:cfg.sharePublic};restyleLines();
   store('gps-settings',JSON.stringify(cfg));$('setDlg').close();window.account&&account.enabled&&account.changed();
   try{localStorage.setItem('trk-analytics',$('sStats').checked?'on':'off')}catch(e){}
   ev('settings_saved',Object.assign({},cfg));
@@ -1755,6 +1935,7 @@ function checkTrial(){
   return true;
 }
 async function checkShared(){
+  if(checkGroupInvite())return;
   if(checkTrial())return;
   if(checkPlan())return;
   const m=/^#share=([jz][A-Za-z0-9_-]+)$/.exec(location.hash);if(!m)return;
