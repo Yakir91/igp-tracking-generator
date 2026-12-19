@@ -885,7 +885,7 @@ function ensureMap(){
   if(map){setTimeout(()=>map.resize(),0);return}
   map=new maplibregl.Map({container:'map',center:[34.9,31.5],zoom:7,maxZoom:21,attributionControl:{compact:true},dragRotate:true,pitchWithRotate:false,touchPitch:false,
     style:{version:8,sources:{
-      sat:{type:'raster',tiles:['https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}'],tileSize:256,maxzoom:19,attribution:'Imagery © Esri'},
+      sat:{type:'raster',tiles:['esri://{z}/{y}/{x}'],tileSize:256,maxzoom:19,attribution:'Imagery © Esri'},
       osm:{type:'raster',tiles:['https://tile.openstreetmap.org/{z}/{x}/{y}.png'],tileSize:256,maxzoom:19,attribution:'© OpenStreetMap'},
       acc:{type:'geojson',data:{type:'FeatureCollection',features:[]}},
       shared:{type:'geojson',data:{type:'FeatureCollection',features:[]}}},
@@ -913,7 +913,9 @@ function ensureMap(){
    The offline worker (sw.js) keeps every map tile once it has been seen. Here a whole area is saved on purpose:
    the satellite photo of what is on the screen (or of a trial's field), from zoom 15 to the closest Esri has there.
    Street-map tiles are not downloaded in bulk: OpenStreetMap's rules allow only tiles that were looked at. */
-const TILE_CACHE='trk-tiles-saved',TILE_CAP=3000;
+const TILE_CACHE='trk-tiles-saved-2',TILE_CAP=3000;
+// areas saved before missing tiles were told apart were kept in the old store, with grey placeholders in it
+try{if(!load('gps-offline-v2')){drop('gps-offline');store('gps-offline-v2','1');caches&&caches.delete('trk-tiles-saved')}}catch(e){}
 function offAreas(){try{return JSON.parse(localStorage.getItem('gps-offline')||'[]')}catch(e){return[]}}
 async function bestZoomAt(lng,lat){
   const key=tileXY(lng,lat,14).join('/');if(satSeen[key])return satSeen[key];
@@ -922,7 +924,7 @@ async function bestZoomAt(lng,lat){
 }
 function areaTiles(b,z0,z1){ // b = [west, south, east, north]
   const out=[];for(let z=z0;z<=z1;z++){const [x0,y0]=tileXY(b[0],b[3],z),[x1,y1]=tileXY(b[2],b[1],z);
-    for(let x=x0;x<=x1;x++)for(let y=y0;y<=y1;y++){out.push(`${SAT_URL}/tile/${z}/${y}/${x}`);if(out.length>TILE_CAP)return out}}
+    for(let x=x0;x<=x1;x++)for(let y=y0;y<=y1;y++){out.push(satTile(z,y,x));if(out.length>TILE_CAP)return out}}
   return out;
 }
 let offBusy=false;
@@ -933,7 +935,7 @@ async function saveArea(b,tag,progress){
   if(urls.length>TILE_CAP)throw new Error('big');
   offBusy=true;const c=await caches.open(TILE_CACHE);let done=0,bytes=0,failed=0,i=0;
   const work=async()=>{while(i<urls.length){const u=urls[i++];
-    try{let r=await c.match(u,{ignoreVary:true});if(!r){r=await fetch(u,{mode:'cors'});if(!r.ok)throw 0;bytes+=(await r.clone().blob()).size;await c.put(u,r)}}
+    try{let r=await c.match(u,{ignoreVary:true,ignoreSearch:true});if(!r){r=await fetch(u,{mode:'cors'});if(r.status!==404){if(!r.ok)throw 0;bytes+=(await r.clone().blob()).size;await c.put(u,r)}}}
     catch(e){failed++}
     done++;progress&&progress(done,urls.length)}};
   try{await Promise.all(Array.from({length:6},work))}finally{offBusy=false}
@@ -972,6 +974,31 @@ $('followBtn').onclick=()=>setFollow(!follow);
    Ask Esri which is the closest zoom it really has around here, and stop the satellite layer there:
    beyond it the map keeps enlarging the last real photo instead of showing the grey picture. */
 const SAT_URL='https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer';
+/* Esri has no close-up photo for some patches and answers with a grey "Map data not yet available" picture.
+   Asked with blankTile=false it answers "not found" instead; then the closest photo it does have (up to 5 levels
+   out) is cut and enlarged to fill the spot. The same happens with no signal, from what is saved on the phone. */
+const satTile=(z,y,x)=>`${SAT_URL}/tile/${z}/${y}/${x}?blankTile=false`;
+async function satUp(buf,up,dx,dy){
+  const bmp=await createImageBitmap(new Blob([buf])),s=bmp.width/(1<<up);
+  const c=typeof OffscreenCanvas!=='undefined'?new OffscreenCanvas(256,256):Object.assign(document.createElement('canvas'),{width:256,height:256});
+  const g=c.getContext('2d');g.imageSmoothingQuality='high';g.drawImage(bmp,dx*s,dy*s,s,s,0,0,256,256);
+  const blob=c.convertToBlob?await c.convertToBlob({type:'image/jpeg',quality:0.9}):await new Promise(r=>c.toBlob(r,'image/jpeg',0.9));
+  return blob.arrayBuffer();
+}
+maplibregl.addProtocol('esri',async(params,ac)=>{
+  const m=/^esri:\/\/(\d+)\/(\d+)\/(\d+)/.exec(params.url),z=+m[1],y=+m[2],x=+m[3];
+  for(let up=0;up<=5&&up<=z;up++){
+    const yy=y>>up,xx=x>>up;let r;
+    try{r=await fetch(satTile(z-up,yy,xx),{signal:ac.signal,mode:'cors'})}catch(e){if(ac.signal.aborted)throw e;continue}
+    if(!r.ok)continue;
+    const buf=await r.arrayBuffer();
+    if(!up)return{data:buf};
+    if(up===1)satGap();
+    return{data:await satUp(buf,up,x-(xx<<up),y-(yy<<up))};
+  }
+  throw new Error('no imagery here');
+});
+let satGapN=0;function satGap(){if(++satGapN===1)ev('sat_gap_filled')}
 let satMax=19;const satSeen=(()=>{try{return JSON.parse(localStorage.getItem('gps-satmax')||'{}')}catch(e){return{}}})();
 function tileXY(lng,lat,z){const n=2**z,r=lat*Math.PI/180;return[Math.floor((lng+180)/360*n),Math.floor((1-Math.log(Math.tan(r)+1/Math.cos(r))/Math.PI)/2*n)]}
 async function hasTile(z,lng,lat){
@@ -993,7 +1020,7 @@ async function checkSatZoom(){
   // a raster source's zoom limit is fixed, so the satellite layer is rebuilt with the new limit, under everything else
   const vis=map.getLayoutProperty('sat','visibility')||'visible',below=map.getStyle().layers[1].id;
   map.removeLayer('sat');map.removeSource('sat');
-  map.addSource('sat',{type:'raster',tiles:[SAT_URL+'/tile/{z}/{y}/{x}'],tileSize:256,maxzoom:satMax,attribution:'Imagery © Esri'});
+  map.addSource('sat',{type:'raster',tiles:['esri://{z}/{y}/{x}'],tileSize:256,maxzoom:satMax,attribution:'Imagery © Esri'});
   map.addLayer({id:'sat',type:'raster',source:'sat',layout:{visibility:vis}},below);
 }
 $('layerBtn').onclick=()=>{sat=!sat;ev('map_layer',{satellite:sat});whenReady(()=>{map.setLayoutProperty('sat','visibility',sat?'visible':'none');map.setLayoutProperty('osm','visibility',sat?'none':'visible')});setBtn($('layerBtn'),'layers',sat?T('layerMap'):T('layerSat'))};

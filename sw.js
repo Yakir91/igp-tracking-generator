@@ -5,12 +5,13 @@
      and areas saved on purpose (the field page's "save this area") are kept until the person clears them.
    - Sign-in, sync and usage events always go to the network untouched.
    A new version clears the old app files (the map tiles stay).
+   A missing satellite tile ("not found" from Esri) is not kept, so the page can fill the spot from a wider photo.
    The build (tools/build-sw.mjs) fills in VERSION and the list of files. */
 const VERSION = 'dev';
 const PRECACHE = [];
-const SHELL = 'trk-shell-' + VERSION, RUNTIME = 'trk-runtime', EXT = 'trk-ext', SEEN = 'trk-tiles-seen', SAVED = 'trk-tiles-saved';
+const SHELL = 'trk-shell-' + VERSION, RUNTIME = 'trk-runtime', EXT = 'trk-ext', SEEN = 'trk-tiles-seen-2', SAVED = 'trk-tiles-saved-2';
 const SEEN_MAX = 3000;
-const OPT = { ignoreVary: true };
+const OPT = { ignoreVary: true, ignoreSearch: true };
 
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(SHELL).then(c => Promise.all(PRECACHE.map(u =>
@@ -19,7 +20,7 @@ self.addEventListener('install', e => {
   ))).then(() => self.skipWaiting()));
 });
 self.addEventListener('activate', e => {
-  e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => (k.startsWith('trk-shell-') && k !== SHELL) || k === RUNTIME).map(k => caches.delete(k))))
+  e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => (k.startsWith('trk-shell-') && k !== SHELL) || k === RUNTIME || k === 'trk-tiles-seen' || k === 'trk-tiles-saved').map(k => caches.delete(k))))
     .then(() => self.clients.claim()));
 });
 
