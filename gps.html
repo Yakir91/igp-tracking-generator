@@ -1612,6 +1612,7 @@ function sharedNear(p){
 // state while tracking: {id,start,age,found:[],missed:[],path:[[lat,lng,t,dev]],prog}
 let tr=null,geo=null,run=null,runLine=null,artMk=[],wasOff=false,lastProg=null;
 const OFF=10; // meters from the laid track that count as "off"
+const NEAR_ENOUGH=25; // meters within which the progress and the alerts still follow you
 function startFollow(id,resume,preview){
   tr=tracks().find(x=>x.id===id);if(!tr)return renderHome();
   const finished=!resume&&tr.runs&&tr.runs.length;
@@ -1638,7 +1639,7 @@ function startFollow(id,resume,preview){
   startGps((p,acc,t)=>{
     const loc=locate(geo,p,lastProg);
     if(run&&acc<=GOOD_ACC){
-      if(loc.d<=OFF*2)lastProg=Math.max(lastProg||0,loc.cum);
+      if(loc.d<=NEAR_ENOUGH)lastProg=Math.max(lastProg||0,loc.cum);
       const last=run.path[run.path.length-1];
       if(!last||hav(last,p)>=2){run.path.push([p[0],p[1],t,Math.round(loc.d)]);run.prog=lastProg;store('gps-run',JSON.stringify(run));drawRun()}
       const off=loc.d>OFF;if(off&&!wasOff)buzz([200,100,200]);wasOff=off;
@@ -1833,11 +1834,14 @@ const canVib=typeof navigator.vibrate==='function';
 function alertNow(how,text,kind){if(how==='vibrate'&&!canVib)how='voice';if(how==='vibrate')buzz(kind==='turn'?[450]:kind==='food'?[250,120,250]:kind==='near'?[600,150,600]:kind==='age'?[300,150,300,150,300]:kind==='note'?[60,60,60,60,60]:[120,80,120,80,120]);else if(how==='voice')say(text)}
 // each turn and each article is announced once, when the dog's point gets within the chosen distance
 function checkAlerts(){
-  if(!run||cfg.alert==='none'||!curLoc||curLoc.d>OFF)return;
+  // alerts follow the progress along the track even when the GPS puts you some way beside it: two phones
+  // (the one that laid and the one that follows) easily disagree by 10 m or more
+  if(!run||cfg.alert==='none'||!curLoc||curLoc.d>NEAR_ENOUGH)return;
   run.alerted=run.alerted||{t:[],a:[]};
   const eff=(lastProg||0)+cfg.lead;
   geo.turns.forEach((t,i)=>{const ahead=t.cum-eff;
-    if(cfg.alT&&!run.alerted.t.includes(i)&&ahead<=cfg.alertDist&&ahead>-3){run.alerted.t.push(i);alertNow(cfg.alert,T('sayTurn',T(t.dir),Math.max(0,Math.round(ahead))),'turn')}});
+    // a turn the GPS jumped past (cutting the corner) is still announced, up to 15 m late
+    if(cfg.alT&&!run.alerted.t.includes(i)&&ahead<=cfg.alertDist&&ahead>-15){run.alerted.t.push(i);alertNow(cfg.alert,T('sayTurn',T(t.dir),Math.max(0,Math.round(ahead))),'turn')}});
   tr.arts.forEach((a,k)=>{const ahead=a.cum-eff;
     if(cfg.alA&&!run.found.includes(k)&&!(run.missed||[]).includes(k)&&!run.alerted.a.includes(k)&&ahead<=cfg.alertDist&&ahead>-3){run.alerted.a.push(k);alertNow(cfg.alert,T('sayArt',k+1,Math.max(0,Math.round(ahead)))+(a.note?'. '+a.note:''),'art')}});
   run.alerted.n=run.alerted.n||[];
