@@ -5,6 +5,7 @@ import { bboxOf, dist, pathAt, pathLen, polyArea } from '../engine/geometry';
 import type { Pt, TrialState } from '../engine/types';
 import { fromLL, toLL } from '../state/coords';
 import { store, TILE_URL } from '../state/store';
+import { satLayer } from './satLayer';
 import { useStore } from './common';
 import * as I from '../i18n';
 
@@ -38,7 +39,8 @@ export function MapView() {
     let map: L.Map;
     if (m.mode === 'satellite') {
       map = L.map(el.current, { zoomControl: true, doubleClickZoom: false, maxZoom: 20 }).setView(m.center || m.origin, 16);
-      const tl = L.tileLayer(TILE_URL(st.ui.layer), { maxZoom: 20, maxNativeZoom: 19, attribution: 'Esri' });
+      const opts = { maxZoom: 20, maxNativeZoom: 19, attribution: 'Esri' };
+      const tl = st.ui.layer === 'sat' ? satLayer(TILE_URL('sat'), opts) : L.tileLayer(TILE_URL(st.ui.layer), opts);
       tl.on('tileerror', () => store.tileError());
       tl.addTo(map);
       L.control.scale({ metric: true, imperial: false, position: 'bottomleft' }).addTo(map);
