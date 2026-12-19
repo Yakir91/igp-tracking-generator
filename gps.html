@@ -504,7 +504,7 @@ he:{
   planTurn:(d,sh,s)=>`${sh?'פנייה חדה':'פנייה'} ${d} בעוד ${s} צעדים`,
   planEnd:s=>`סוף המסלול בעוד ${s} צעדים. שם מניחים את החפץ האחרון.`,
   badPlan:'קוד המסלול לא תקין.',planBusy:'יש הנחת מסלול שלא הסתיימה. סיים או בטל אותה קודם.',
-  settings:'הגדרות',setTitle:'התראות ומפה',setAlert:'סוג ההתראה',alNone:'ללא',alVib:'רטט',alVoice:'קולית',
+  settings:'הגדרות',setTitle:'התראות ומפה',setAlert:'סוג ההתראה',alNone:'ללא',alVib:'רטט',alVibNo:'רטט (אין רטט בטלפון הזה, ההתראה תושמע בקול)',alVoice:'קולית',
   setAlertDist:'כמה מטרים לפני',setLead:'הכלב הולך לפניי בערך',lead0:'0 (לפי הטלפון)',
   leadNote:'הכלב בדרך כלל מקדים את המוביל. ההתראות והמרחקים לפנייה ולחפץ יחושבו לפי הנקודה שנמצאת המרחק הזה לפניך לאורך המסלול.',
   setRotate:'סובב את המפה לפי כיוון הטלפון',setLine:'עובי הקו במפה',lineThin:'דק',lineMed:'בינוני',lineThick:'עבה',setTest:'נסה התראה',
@@ -580,7 +580,7 @@ en:{
   planTurn:(d,sh,s)=>`${sh?'Sharp turn':'Turn'} ${d} in ${s} steps`,
   planEnd:s=>`End of the track in ${s} steps. The last article goes there.`,
   badPlan:'The track code is not valid.',planBusy:'A track you started laying is not finished. Finish or discard it first.',
-  settings:'Settings',setTitle:'Alerts and map',setAlert:'Alert type',alNone:'None',alVib:'Vibration',alVoice:'Voice',
+  settings:'Settings',setTitle:'Alerts and map',setAlert:'Alert type',alNone:'None',alVib:'Vibration',alVibNo:'Vibration (this phone cannot vibrate, so alerts are spoken)',alVoice:'Voice',
   setAlertDist:'How many meters before',setLead:'The dog walks ahead of me by about',lead0:'0 (use the phone)',
   leadNote:'The dog is usually ahead of the handler. Alerts and distances to turns and articles use the point this far ahead of you along the track.',
   setRotate:'Rotate the map with the phone',setLine:'Line thickness on the map',lineThin:'Thin',lineMed:'Medium',lineThick:'Thick',setTest:'Test alert',
@@ -656,7 +656,7 @@ de:{
   planTurn:(d,sh,s)=>`${sh?'Spitzer Winkel':'Winkel'} nach ${d} in ${s} Schritten`,
   planEnd:s=>`Ende der Fährte in ${s} Schritten. Dort kommt der letzte Gegenstand hin.`,
   badPlan:'Der Fährtencode ist ungültig.',planBusy:'Eine begonnene Fährte ist nicht fertig. Beende oder verwirf sie zuerst.',
-  settings:'Einstellungen',setTitle:'Hinweise und Karte',setAlert:'Art des Hinweises',alNone:'Keiner',alVib:'Vibration',alVoice:'Sprache',
+  settings:'Einstellungen',setTitle:'Hinweise und Karte',setAlert:'Art des Hinweises',alNone:'Keiner',alVib:'Vibration',alVibNo:'Vibration (dieses Handy kann nicht vibrieren, Hinweise werden gesprochen)',alVoice:'Sprache',
   setAlertDist:'Wie viele Meter vorher',setLead:'Der Hund ist mir voraus um etwa',lead0:'0 (Handy-Position)',
   leadNote:'Der Hund ist meist vor dem Hundeführer. Hinweise und Abstände zu Winkeln und Gegenständen gelten für den Punkt, der so weit vor dir auf der Fährte liegt.',
   setRotate:'Karte mit dem Handy drehen',setLine:'Linienstärke auf der Karte',lineThin:'Dünn',lineMed:'Mittel',lineThick:'Dick',setTest:'Hinweis testen',
@@ -1724,7 +1724,7 @@ async function followMain(){
     ev('run_started',{track_age_min:Math.round((Date.now()-tr.start)/60000),articles:tr.arts.length,lead:cfg.lead,alert:cfg.alert});
     run={id:tr.id,start:Date.now(),age:Date.now()-(tr.end||tr.start),found:[],missed:[],noAuto:[],path:[],prog:0};still=null;lastProg=0;
     if(lastPos)run.path.push([lastPos[0],lastPos[1],Date.now(),curLoc?Math.round(curLoc.d):0]);
-    store('gps-run',JSON.stringify(run));setFollow(true);buzz(80);if(cfg.alert==='voice')primeVoice();drawArts();renderFollow();return;
+    store('gps-run',JSON.stringify(run));setFollow(true);buzz(80);if(cfg.alert==='voice'||!canVib)primeVoice();drawArts();renderFollow();return;
   }
   if(!(await ask(T('stopAsk'),T('stopYes'))))return;
   run.end=Date.now();
@@ -1796,7 +1796,7 @@ function fillSettings(){
   dist.innerHTML=[5,10,15,20,30].map(v=>`<option value="${v}">${T('m',v)}</option>`).join('');
   lead.innerHTML=[0,5,10].map(v=>`<option value="${v}">${v?T('m',v):T('lead0')}</option>`).join('');
   $('sAlert').value=cfg.alert;dist.value=cfg.alertDist;lead.value=cfg.lead;$('sRotate').checked=cfg.rotate;$('sLine').value=cfg.line;$('sAlT').checked=cfg.alT;$('sAlA').checked=cfg.alA;$('sAlF').checked=cfg.alF;$('sAlN').checked=cfg.alN;$('sAuto').checked=cfg.auto;
-  $('sNear').innerHTML=[0,10,15,20,25,30,40].map(v=>`<option value="${v}">${v?T('m',v):T('nearOff')}</option>`).join('');$('sNear').value=String(cfg.near);$('sAgeAl').checked=cfg.ageAlert!==false;$('sShared').checked=cfg.showShared!==false;$('sStats').checked=(()=>{try{return localStorage.getItem('trk-analytics')!=='off'}catch(e){return true}})();
+  $('sNear').innerHTML=[0,10,15,20,25,30,40].map(v=>`<option value="${v}">${v?T('m',v):T('nearOff')}</option>`).join('');$('sNear').value=String(cfg.near);if(!canVib)$('sAlert').querySelector('option[value=vibrate]').textContent=T('alVibNo');$('sAgeAl').checked=cfg.ageAlert!==false;$('sShared').checked=cfg.showShared!==false;$('sStats').checked=(()=>{try{return localStorage.getItem('trk-analytics')!=='off'}catch(e){return true}})();
 }
 function openSettings(){fillSettings();fillOffline();$('setDlg').showModal()}
 $('offSave').onclick=async()=>{
@@ -1814,10 +1814,10 @@ $('setForm').onsubmit=e=>{
   store('gps-settings',JSON.stringify(cfg));$('setDlg').close();window.account&&account.enabled&&account.changed();
   try{localStorage.setItem('trk-analytics',$('sStats').checked?'on':'off')}catch(e){}
   ev('settings_saved',Object.assign({},cfg));
-  if(cfg.alert==='voice')primeVoice();if(cfg.rotate)startCompass();
+  if(cfg.alert==='voice'||!canVib)primeVoice();if(cfg.rotate)startCompass();
   if(mode)refreshScreen();applyBearing(true);
 };
-$('setTest').onclick=()=>{const how=$('sAlert').value;if(how==='voice')primeVoice();alertNow(how,T('sayTurn',T('right'),+$('sAlertDist').value),'turn')};
+$('setTest').onclick=()=>{const how=$('sAlert').value;if(how==='voice'||!canVib)primeVoice();alertNow(how,T('sayTurn',T('right'),+$('sAlertDist').value),'turn')};
 
 /* ---------- alerts before turns and articles ---------- */
 const VOICE_LANG={he:'he-IL',en:'en-US',de:'de-DE'};
@@ -1828,7 +1828,9 @@ function say(text){
 // iPhones only speak after a tap; a silent line spoken from a tap unlocks speech for the run
 function primeVoice(){try{const s=window.speechSynthesis;if(s){const u=new SpeechSynthesisUtterance(' ');u.volume=0;s.speak(u)}}catch(e){}}
 function speechStop(){try{window.speechSynthesis&&window.speechSynthesis.cancel()}catch(e){}}
-function alertNow(how,text,kind){if(how==='vibrate')buzz(kind==='turn'?[450]:kind==='food'?[250,120,250]:kind==='near'?[600,150,600]:kind==='age'?[300,150,300,150,300]:kind==='note'?[60,60,60,60,60]:[120,80,120,80,120]);else if(how==='voice')say(text)}
+// iPhones (and some browsers) have no vibration at all: there, a vibration alert is spoken instead
+const canVib=typeof navigator.vibrate==='function';
+function alertNow(how,text,kind){if(how==='vibrate'&&!canVib)how='voice';if(how==='vibrate')buzz(kind==='turn'?[450]:kind==='food'?[250,120,250]:kind==='near'?[600,150,600]:kind==='age'?[300,150,300,150,300]:kind==='note'?[60,60,60,60,60]:[120,80,120,80,120]);else if(how==='voice')say(text)}
 // each turn and each article is announced once, when the dog's point gets within the chosen distance
 function checkAlerts(){
   if(!run||cfg.alert==='none'||!curLoc||curLoc.d>OFF)return;
